@@ -162,6 +162,6 @@ export async function start(env = {}, root = scratch()) {
       file.close()
     }
   }
-  return { root, call, login, signedIn, sql, stop, database: db, log: () => log }
+  return { root, port, call, login, signedIn, sql, stop, database: db, log: () => log }
 }
 
