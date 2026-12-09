@@ -31,13 +31,23 @@ async function request<T>(
 
   const res = await fetch(path, { ...init, headers, credentials: 'same-origin' })
   const text = await res.text()
-  const data = text ? (JSON.parse(text) as Record<string, unknown>) : {}
+  // A proxy error page (502, 504) is HTML, not JSON: report the status, never a SyntaxError.
+  let data: Record<string, unknown> = {}
+  let readable = true
+  if (text) {
+    try {
+      data = JSON.parse(text) as Record<string, unknown>
+    } catch {
+      readable = false
+    }
+  }
 
   if (!res.ok) {
     const message = typeof data.error === 'string' ? data.error : `HTTP ${res.status}`
     const details = Array.isArray(data.errors) ? (data.errors as string[]) : []
     throw new ApiError(res.status, message, details)
   }
+  if (!readable) throw new ApiError(res.status, 'The server sent a reply that could not be read.')
   seen?.(res.headers)
   return data as T
 }
