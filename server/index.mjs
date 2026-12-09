@@ -513,14 +513,28 @@ async function boot() {
     console.log(`[admin] API on http://${HOST}:${PORT}${PROD ? ' (serving dist/)' : ''}`)
   })
 
-  for (const signal of ['SIGINT', 'SIGTERM']) {
-    process.on(signal, () => {
-      server.close(async () => {
-        await driver.close().catch(() => null)
-        process.exit(0)
-      })
+  // `docker stop` waits 10 s before it kills the container: finish well inside that.
+  const shutdownMs = Number(process.env.SHUTDOWN_TIMEOUT_MS) > 0 ? Number(process.env.SHUTDOWN_TIMEOUT_MS) : 8000
+  let stopping = false
+  const shutdown = (signal) => {
+    if (stopping) return
+    stopping = true
+    console.log(`[admin] ${signal}: closing, up to ${shutdownMs} ms for open requests`)
+    // A client that never finishes must not keep the process alive: after the wait, cut it.
+    const force = setTimeout(() => {
+      console.warn('[admin] shutdown timed out: closing open connections')
+      server.closeAllConnections()
+      driver.close().catch(() => null).finally(() => process.exit(1))
+    }, shutdownMs)
+    force.unref()
+    server.close(async () => {
+      clearTimeout(force)
+      await driver.close().catch(() => null)
+      process.exit(0)
     })
+    server.closeIdleConnections()
   }
+  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => shutdown(signal))
 }
 
 boot().catch((err) => {
