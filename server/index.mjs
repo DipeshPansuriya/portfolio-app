@@ -72,7 +72,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const PORT = Number(process.env.PORT || 4319)
 const HOST = process.env.HOST || '127.0.0.1'
 const PROD = process.env.NODE_ENV === 'production'
-const COOKIE = 'dp_session'
+// `__Host-` makes the browser enforce Secure, Path=/ and no Domain, so a sibling subdomain cannot plant
+// this cookie. It needs HTTPS, so only production uses it; plain-http development keeps the old name.
+// Sessions made before the rename are not read: the owner signs in once more (8 h sessions at most).
+const COOKIE = PROD ? '__Host-dp_session' : 'dp_session'
 const MAX_BODY = 512 * 1024
 /** Sign-in and password change: an email, and one or two passwords of at most 1024 characters, even with every one escaped as \\uXXXX. */
 const MAX_AUTH_BODY = 16 * 1024
