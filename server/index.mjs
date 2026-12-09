@@ -41,8 +41,9 @@ import {
   createDeviceToken,
   deviceId,
   DEVICE_SECONDS,
+  needsRehash,
 } from './auth.mjs'
-import { takeAttempt, succeed, sweepThrottle } from './throttle.mjs'
+import { takeAttempt, checkBlocked, succeed, sweepThrottle } from './throttle.mjs'
 import { createHashGate } from './hash-gate.mjs'
 import { createStatic } from './static.mjs'
 import { createShell } from './shell.mjs'
@@ -270,15 +271,26 @@ async function handle(req, res) {
       return fail(res, 400, 'Email or password is too long.')
     }
 
-    const user = await db.get('SELECT * FROM users WHERE email = ?', [email])
-    const device = deviceId(parseCookies(req.headers.cookie)[DEVICE_COOKIE], user)
     const source = addressKey(ip)
+    const deviceToken = parseCookies(req.headers.cookie)[DEVICE_COOKIE]
+    // A blocked address is turned away before the database is asked anything. A request that
+    // carries a device token is looked up first: only the user's own hash can prove the token.
+    if (!deviceToken) {
+      const early = checkBlocked(source, email)
+      if (early) {
+        if (early.firstBlock) await audit('auth.throttled', { actor: email, ip })
+        return tooMany(res, early)
+      }
+    }
+    const user = await db.get('SELECT id, email, name, password_hash FROM users WHERE email = ?', [email])
+    const device = deviceId(deviceToken, user)
     const budget = { own: device && `device:${device}` }
     // No `await` between these two: a blocked source gives its place straight back.
     const ticket = enterHash(Boolean(device))
     if (!ticket) return busy(res)
     let gate
     let ok = false
+    let upgraded = null
     try {
       gate = takeAttempt(source, email, budget)
       if (gate.blocked) {
@@ -288,6 +300,9 @@ async function handle(req, res) {
       }
       await ticket.turn
       ok = await verifyPassword(password, user?.password_hash ?? dummyHash)
+      // An older, cheaper hash is rewritten now that the password is known to be right.
+      // Hashed inside the gate, so it counts as the one hash this request may run.
+      if (ok && user && needsRehash(user.password_hash)) upgraded = await hashPassword(password)
     } finally {
       ticket.done()
     }
@@ -302,8 +317,20 @@ async function handle(req, res) {
       return fail(res, 401, 'Email or password is incorrect.', { remaining: gate.remaining })
     }
 
+    let signedIn = user
+    if (upgraded) {
+      // Only if the password was not changed meanwhile. This retires other browsers' device
+      // tokens once (they are keyed by the hash); the cookie set below is made from the new one.
+      const { changes } = await db.run('UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ?', [
+        upgraded,
+        user.id,
+        user.password_hash,
+      ])
+      if (changes) signedIn = { ...user, password_hash: upgraded }
+    }
+
     await purgeExpiredSessions()
-    const session = await createSession(user, { ip, userAgent: req.headers['user-agent'] })
+    const session = await createSession(signedIn, { ip, userAgent: req.headers['user-agent'] })
     if (!session) {
       // The password changed while this one was being checked.
       await audit('auth.failed', { actor: email, ip })
@@ -316,7 +343,7 @@ async function handle(req, res) {
       res,
       200,
       { user: { id: Number(user.id), email: user.email, name: user.name }, csrf: session.csrf },
-      { 'set-cookie': [sessionCookie(session.token, session.maxAge), deviceCookie(user)] },
+      { 'set-cookie': [sessionCookie(session.token, session.maxAge), deviceCookie(signedIn)] },
     )
   }
 

@@ -6,7 +6,11 @@ import { randomBytes, scrypt, timingSafeEqual, createHash, createHmac } from 'no
 import { promisify } from 'node:util'
 import { db, driver } from './db.mjs'
 
-const SCRYPT = { N: 16384, r: 8, p: 1, keylen: 32 }
+// OWASP: N=2^16, r=8, p=2 (64 MiB) is as strong as N=2^17, r=8, p=1 and fits the container's memory limit.
+// Every hash stores its own N, r and p, so older hashes keep verifying and are upgraded at sign-in.
+const SCRYPT = { N: 65536, r: 8, p: 2, keylen: 32 }
+// scrypt needs 128 * N * r bytes (plus a little): the ceiling stops a bad stored cost from using more.
+const SCRYPT_MAXMEM = 128 * 1024 * 1024
 const SESSION_HOURS = 8
 // Async so a burst of logins cannot stall every other request.
 const derive = promisify(scrypt)
@@ -44,7 +48,7 @@ export async function hashPassword(password) {
     N: SCRYPT.N,
     r: SCRYPT.r,
     p: SCRYPT.p,
-    maxmem: 64 * 1024 * 1024,
+    maxmem: SCRYPT_MAXMEM,
   })
   return [
     'scrypt',
@@ -56,6 +60,13 @@ export async function hashPassword(password) {
   ].join('$')
 }
 
+/** True for a readable hash made with a lower cost than today's: rewrite it after a correct sign-in. */
+export function needsRehash(stored) {
+  const [scheme, N, r, p] = String(stored).split('$')
+  if (scheme !== 'scrypt' || !(Number(N) > 0) || !(Number(r) > 0) || !(Number(p) > 0)) return false
+  return Number(N) * Number(r) * Number(p) < SCRYPT.N * SCRYPT.r * SCRYPT.p
+}
+
 export async function verifyPassword(password, stored) {
   try {
     const [scheme, N, r, p, salt, hash] = String(stored).split('$')
@@ -65,7 +76,7 @@ export async function verifyPassword(password, stored) {
       N: Number(N),
       r: Number(r),
       p: Number(p),
-      maxmem: 64 * 1024 * 1024,
+      maxmem: SCRYPT_MAXMEM,
     })
     return expected.length === actual.length && timingSafeEqual(expected, actual)
   } catch {
