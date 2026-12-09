@@ -33,7 +33,7 @@ function tags({ profile, meta = {} }) {
       meta.shareDescription?.trim() && `<meta property="og:description" content="${escape(meta.shareDescription)}" />`,
     // With no `<` left, no value can close the script element.
     person: `<script type="application/ld+json">${JSON.stringify(person).replaceAll('<', '\\u003c')}</script>`,
-    noscript: `<p style="padding: 2rem; font-family: sans-serif">${escape(`${profile.name}, ${profile.role}`)}. This portfolio needs JavaScript; ${without}</p>`,
+    noscript: `<p data-content="noscript">${escape(`${profile.name}, ${profile.role}`)}. This portfolio needs JavaScript; ${without}</p>`,
   }
 }
 

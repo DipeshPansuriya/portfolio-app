@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 import { scryptSync, randomBytes } from 'node:crypto'
-import { start, scratch, PASSWORD, EMAIL } from './harness.mjs'
+import { start, scratch, source, PASSWORD, EMAIL } from './harness.mjs'
 
 process.env.DSH_DB_FILE = join(mkdtempSync(join(tmpdir(), 'portfolio-lows-')), 'unit.db')
 
@@ -219,4 +219,32 @@ test('development (plain http): the session cookie keeps the plain name', async 
   const s = await start({ NODE_ENV: 'development' })
   const res = await s.login()
   assert.match(res.headers['set-cookie'][0], /^dp_session=/)
+})
+
+/* ------------------------------------------------ 6. CSP without style 'unsafe-inline' */
+
+test('csp: style-src has no unsafe-inline; the one noscript <style> is allowed by its hash', async () => {
+  const { createHash } = await import('node:crypto')
+  const root = scratch()
+  const css = '[data-lookalike]{display:none!important}p[data-content="noscript"]{padding:2rem}'
+  writeFileSync(join(root, 'dist/index.html'), `<!doctype html><title>spa</title><noscript><style>${css}</style></noscript>`)
+  const s = await start({}, root)
+  const csp = (await s.call('/api/health')).headers['content-security-policy']
+  const hash = createHash('sha256').update(css).digest('base64')
+  assert.match(csp, new RegExp(`style-src 'self' 'sha256-${hash.replace(/[+/=]/g, '\\$&')}'(;|$)`))
+  assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/)
+})
+
+test('csp: with no noscript <style> in the build, style-src is just self', async () => {
+  const s = await start()
+  const csp = (await s.call('/api/health')).headers['content-security-policy']
+  assert.match(csp, /style-src 'self'(;|$)/)
+  assert.doesNotMatch(csp, /unsafe-inline/)
+})
+
+test('template: no inline style attribute anywhere the server sends HTML', async () => {
+  const index = readFileSync(join(source, 'index.html'), 'utf8')
+  assert.doesNotMatch(index, /\sstyle=/, 'index.html')
+  assert.doesNotMatch(readFileSync(join(source, 'server/head.mjs'), 'utf8'), /\sstyle=/, 'head.mjs')
+  assert.equal((index.match(/<style/g) || []).length, 1, 'exactly one <style>: the noscript one the CSP hashes')
 })

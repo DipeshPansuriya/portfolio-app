@@ -70,7 +70,7 @@ npm test
 | Security headers on every response | `server/index.mjs` (`securityHeaders`) |
 | Host, Origin, content type | `server/guard.mjs` (`requestProblem`) |
 | Session and CSRF token | `server/index.mjs` (`requireSession`), `server/auth.mjs` |
-| Body, at most 512 kB | `server/index.mjs` (`readJson`) |
+| Body, at most 512 kB (16 kB on sign-in and password change) | `server/index.mjs` (`readJson`) |
 | Field rules and length limits | `server/content.mjs` (`validateContent`, `lengthProblems`) |
 | Revision check, insert, live copy | `server/content.mjs` (`publish`) |
 | Audit row | `server/db.mjs` (`audit`) |

@@ -5,6 +5,15 @@ yet.** The public repository starts from a single clean commit, so earlier histo
 
 ## 1.0.0 (unreleased)
 
+### Security lows (2026-12-09)
+
+- Sign-in: a junk or expired `dp_device` cookie no longer skips the early throttle check.
+- Password hashing: at most 2 scrypt hashes in flight (about 68 MB each, 256 MB container); the rest queue.
+- Sign-in and password-change bodies are capped at 16 KB; server `headersTimeout` 15 s, `requestTimeout` 30 s, `keepAliveTimeout` 95 s.
+- New passwords: 12+ characters, upper, lower, number, nothing obvious. Sign-in is not checked, so older passwords still work.
+- CSP: `style-src` no longer has `'unsafe-inline'`; the noscript `<style>` is allowed by hash and the noscript `<p>` uses that style, not an attribute.
+- Production session cookie is `__Host-dp_session`. **The owner signs in once more after this deploy** (old sessions are not read).
+
 ### Review hardening (2026-12-09)
 
 - Sign-in: a blocked address (no known-device token) is refused before any database query; only the needed columns are read.

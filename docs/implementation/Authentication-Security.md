@@ -15,7 +15,7 @@ One owner account signs in to `/admin`. Visitors need no account.
 | Hash cap | one password hash at a time; up to 8 anonymous and 4 trusted requests wait, trusted first; the rest get 503 | `server/hash-gate.mjs` |
 | Session token | 32 random bytes; only its SHA-256 is stored | `server/auth.mjs` |
 | Session life | 8 hours | `server/auth.mjs` |
-| Session cookie | `dp_session`: HttpOnly, SameSite=Strict, Secure in production | `server/index.mjs` |
+| Session cookie | `__Host-dp_session` in production (`dp_session` over plain http in development): HttpOnly, SameSite=Strict, Secure, Path=/, no Domain | `server/index.mjs` |
 | Known-browser cookie | `dp_device`, path `/api/auth`, 90 days; signed with a key from the password hash; grants no access, only separate sign-in tries | `server/auth.mjs` |
 | CSRF token | 24 random bytes, returned at sign-in, sent as `X-CSRF-Token` on password change, save and restore | `server/index.mjs` |
 | Password change | needs the current password; ends other sessions and renews the CSRF token | `server/index.mjs` |
@@ -35,7 +35,7 @@ For every non-GET request under `/api/` (`requestProblem` in `server/guard.mjs`)
 - a present `Origin` must be the same site or listed (403);
 - `Content-Type` must be `application/json`, also with an empty body (415).
 
-Bodies over 512 kB get 413. Bad JSON, a NUL character or a non-object body get 400. Content is validated before it
+Bodies over 512 kB (16 kB for sign-in and password change) get 413. The server cuts a request head that takes over 15 s (`HEADERS_TIMEOUT_MS`), a whole request over 30 s (`REQUEST_TIMEOUT_MS`) and keeps an idle connection 95 s (`KEEP_ALIVE_TIMEOUT_MS`, above the proxy's 90 s). At most 2 scrypt hashes run at once (about 68 MB each); the rest wait. Bad JSON, a NUL character or a non-object body get 400. Content is validated before it
 is stored (422). Database queries use parameters.
 
 ## Sign-in limits
@@ -73,7 +73,7 @@ Set on every response by the app:
 
 | Header | Value |
 |---|---|
-| `content-security-policy` | `default-src 'self'`; `img-src 'self' data: blob:`; `font-src 'self'`; `style-src 'self' 'unsafe-inline'`; `script-src 'self'`; `connect-src 'self'`; `frame-ancestors 'none'`; `base-uri 'self'`; `form-action 'self'`; `object-src 'none'` |
+| `content-security-policy` | `default-src 'self'`; `img-src 'self' data: blob:`; `font-src 'self'`; `style-src 'self' 'sha256-<hash of the one noscript <style>, read from dist/index.html at start>'`; `script-src 'self'`; `connect-src 'self'`; `frame-ancestors 'none'`; `base-uri 'self'`; `form-action 'self'`; `object-src 'none'` |
 | `x-content-type-options` | `nosniff` |
 | `x-frame-options` | `DENY` |
 | `referrer-policy` | `strict-origin-when-cross-origin` |

@@ -25,7 +25,8 @@
  * there is no user, `ADMIN_PASSWORD`.
  */
 import { createServer } from 'node:http'
-import { randomBytes } from 'node:crypto'
+import { randomBytes, createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { db, audit, seedOwner, dbInfo, initDb, isReady, driver } from './db.mjs'
@@ -197,6 +198,22 @@ function busy(res) {
   })
 }
 
+/**
+ * The one inline `<style>` the page has sits inside `<noscript>` (it hides the look-alike hero
+ * buttons when scripts are off). It is allowed by its hash, read from the build, so style-src
+ * needs no 'unsafe-inline'. Everything else is a file, or set through the DOM, which a CSP allows.
+ */
+function noscriptStyleSource() {
+  try {
+    const page = readFileSync(resolve(dist, 'index.html'), 'utf8')
+    const css = page.match(/<noscript>\s*<style>([\s\S]*?)<\/style>/)?.[1]
+    return css ? ` 'sha256-${createHash('sha256').update(css).digest('base64')}'` : ''
+  } catch {
+    return ''
+  }
+}
+const styleSrc = `style-src 'self'${noscriptStyleSource()}`
+
 function securityHeaders(res) {
   res.setHeader('x-content-type-options', 'nosniff')
   res.setHeader('x-frame-options', 'DENY')
@@ -209,7 +226,7 @@ function securityHeaders(res) {
       "default-src 'self'",
       "img-src 'self' data: blob:",
       "font-src 'self'",
-      "style-src 'self' 'unsafe-inline'",
+      styleSrc,
       "script-src 'self'",
       "connect-src 'self'",
       "frame-ancestors 'none'",
