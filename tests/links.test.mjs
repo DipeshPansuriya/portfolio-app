@@ -82,3 +82,14 @@ test('test helpers: tags and comments are removed completely', async () => {
   assert.equal(stripComments('a<!<!-- x -->-- y -->b'), 'ab')
   assert.equal(stripComments('a<!-- open'), 'a<!-- open')
 })
+
+test('links: a value with an HTML meta-character gives #, but & and quotes in a query stay as written', () => {
+  for (const bad of ['a<b@c.d', 'a>b@c.d', '<a@b.c', 'a@b.c>']) assert.equal(mailtoHref(bad), '#', JSON.stringify(bad))
+  for (const bad of ['https://x.example/<script>', 'https://x.example/?a=>b', 'mailto:a<b@c.d', 'tel:<1>', '/a<b', '/a>b']) {
+    assert.equal(safeUrl(bad), '#', JSON.stringify(bad))
+  }
+  for (const ok of ['https://x.example/?a=1&b=2', "https://x.example/it's", 'https://x.example/?q="a"', '/a?b=1&c=2']) {
+    assert.equal(safeUrl(ok), ok)
+  }
+  assert.equal(mailtoHref('a@b.c', '?subject=Hello&body=Hi'), 'mailto:a@b.c?subject=Hello&body=Hi')
+})

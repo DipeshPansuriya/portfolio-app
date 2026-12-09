@@ -40,18 +40,25 @@ const SAFE_PROTOCOLS = ['http:', 'https:', 'mailto:', 'tel:']
 /** `mailto:` link for an email address, with an optional query such as `?subject=Hello`. */
 export function mailtoHref(email: string, query = ''): string {
   if (!EMAIL.test(email)) return '#'
+  if (email.includes('<') || email.includes('>')) return '#'
   return `mailto:${email}${query}`
+}
+
+/** An http(s), mailto or tel address: the scheme is spelled as the server wants it and `new URL` agrees. */
+function isSafeAddress(value: string): boolean {
+  if (!SCHEME.test(value)) return false
+  try {
+    return SAFE_PROTOCOLS.includes(new URL(value).protocol)
+  } catch {
+    return false
+  }
 }
 
 /** `value` when it is an http(s), mailto or tel address or a path on this site, else '#'. */
 export function safeUrl(value: string): string {
-  if (SITE_PATH.test(value)) return value
-  if (!SCHEME.test(value)) return '#'
-  try {
-    if (!SAFE_PROTOCOLS.includes(new URL(value).protocol)) return '#'
-  } catch {
-    return '#'
-  }
+  if (!SITE_PATH.test(value) && !isSafeAddress(value)) return '#'
+  // `<` and `>` never belong in a link; `&`, quotes and the rest stay as written (React escapes them in the attribute).
+  if (value.includes('<') || value.includes('>')) return '#'
   return value
 }
 
