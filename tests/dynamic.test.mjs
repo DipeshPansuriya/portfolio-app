@@ -126,7 +126,7 @@ test('head: content cannot break out of a tag, an attribute or the data blocks',
   const content = edited((c) => {
     c.profile.name = nasty
     c.profile.role = nasty
-    c.profile.socials = [{ label: nasty, handle: '', href: `https://example.test/"><img src=x onerror=1>` }]
+    c.profile.socials = [{ label: nasty, handle: '', href: 'https://example.test/a-b' }]
     c.meta = { description: nasty, shareDescription: nasty }
   })
   assert.equal((await save(s, await s.signedIn(), content)).status, 200)
@@ -139,6 +139,9 @@ test('head: content cannot break out of a tag, an attribute or the data blocks',
   assert.equal(now.description, nasty)
   assert.equal(now.person.name, nasty)
   assert.deepEqual(now.links, [content.profile.socials[0].href])
+  // A link that could break out of its attribute never gets this far.
+  const breakout = edited((c) => (c.profile.socials[0].href = 'https://example.test/"><img src=x onerror=1>'))
+  assert.equal((await save(s, await s.signedIn(), breakout)).status, 422)
 })
 
 test('head: with no web profile the noscript line offers the email', async () => {

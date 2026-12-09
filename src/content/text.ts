@@ -30,35 +30,31 @@ export const anchorFor = (chapters: { id: string }[]) => chapters[0]?.id ?? 'mai
  * A value that fails the rule becomes '#'.
  */
 
-const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
+/*
+ * Each rule is one whole-value pattern whose character classes leave out `< > & " ' \``, white space,
+ * control characters and `\`, so a value that passes can neither close an attribute nor open a tag.
+ * server/content.mjs holds the same patterns letter for letter (tests/links.test.mjs checks it).
+ */
+export const EMAIL = /^[^@\s<>&"'`]+@[^@\s<>&"'`]+\.[^@\s<>&"'`]+$/
+/** http(s), mailto or tel: the scheme spelled in lower case, then at least one allowed character. */
+export const OFF_SITE_LINK = /^(?:https?:\/\/|mailto:|tel:)[^\s\u0000-\u001f\u007f<>&"'`\\]+$/
+/** One `/`, never `//` or `/\` (browsers read those as another site), then allowed characters. */
+export const SITE_LINK = /^\/(?![/\\])[^\s\u0000-\u001f\u007f<>&"'`\\]*$/
 const FRAGMENT = /^[a-z0-9-]+$/
-const SCHEME = /^(https?:\/\/|mailto:|tel:)/
-/** One `/`, then not another `/`, a `\`, whitespace or a control character (browsers read those as `//`). */
-const SITE_PATH = /^\/(?![/\\\s\u0000-\u001f\u007f])/
-const SAFE_PROTOCOLS = ['http:', 'https:', 'mailto:', 'tel:']
 
-/** `mailto:` link for an email address, with an optional query such as `?subject=Hello`. */
+/** `mailto:` link for an email address, with an optional fixed query such as `?subject=Hello`. */
 export function mailtoHref(email: string, query = ''): string {
   if (!EMAIL.test(email)) return '#'
-  if (email.includes('<') || email.includes('>')) return '#'
   return `mailto:${email}${query}`
-}
-
-/** An http(s), mailto or tel address: the scheme is spelled as the server wants it and `new URL` agrees. */
-function isSafeAddress(value: string): boolean {
-  if (!SCHEME.test(value)) return false
-  try {
-    return SAFE_PROTOCOLS.includes(new URL(value).protocol)
-  } catch {
-    return false
-  }
 }
 
 /** `value` when it is an http(s), mailto or tel address or a path on this site, else '#'. */
 export function safeUrl(value: string): string {
-  if (!SITE_PATH.test(value) && !isSafeAddress(value)) return '#'
-  // `<` and `>` never belong in a link; `&`, quotes and the rest stay as written (React escapes them in the attribute).
-  if (value.includes('<') || value.includes('>')) return '#'
+  if (value.startsWith('/')) {
+    if (!SITE_LINK.test(value)) return '#'
+    return value
+  }
+  if (!OFF_SITE_LINK.test(value)) return '#'
   return value
 }
 

@@ -217,6 +217,8 @@ test('admin: chapter id messages name the chapters, and form errors name their f
   assert.deepEqual([...map], [['chapters[2].id', problemId(0)], ['chapters[1].id', problemId(1)]])
   const twice = fieldErrors(['profile.email must be a non-empty string', 'profile.email must look like an email'], [])
   assert.equal(twice.get('profile.email'), `${problemId(0)} ${problemId(1)}`)
+  const href = fieldErrors(['profile.socials[1].href must not contain spaces, backslashes or any of < > & " \' `'], [])
+  assert.deepEqual([...href.keys()], ['profile.socials[1].href'])
 
   assert.deepEqual([400, 401, 429, 503].map(signInRefused), [true, true, false, false])
   assert.deepEqual(passwordErrorFields(401, 'Current password is incorrect.'), ['current'])

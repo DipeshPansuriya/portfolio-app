@@ -1,7 +1,8 @@
 /** Links built from editable content: valid content stays as written, anything else becomes '#'. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mailtoHref, safeUrl, fragmentHref } from '../src/content/text.ts'
+import { readFileSync } from 'node:fs'
+import { mailtoHref, safeUrl, fragmentHref, EMAIL, OFF_SITE_LINK, SITE_LINK } from '../src/content/text.ts'
 
 test('mailtoHref: a valid address gives the same link as before', () => {
   assert.equal(mailtoHref('hello@example.com'), 'mailto:hello@example.com')
@@ -83,13 +84,32 @@ test('test helpers: tags and comments are removed completely', async () => {
   assert.equal(stripComments('a<!-- open'), 'a<!-- open')
 })
 
-test('links: a value with an HTML meta-character gives #, but & and quotes in a query stay as written', () => {
-  for (const bad of ['a<b@c.d', 'a>b@c.d', '<a@b.c', 'a@b.c>']) assert.equal(mailtoHref(bad), '#', JSON.stringify(bad))
-  for (const bad of ['https://x.example/<script>', 'https://x.example/?a=>b', 'mailto:a<b@c.d', 'tel:<1>', '/a<b', '/a>b']) {
+test('links: a value with an HTML meta-character, space or backslash gives #', () => {
+  for (const c of ['<', '>', '&', '"', "'", '`']) {
+    assert.equal(mailtoHref(`a${c}b@c.d`), '#', `email ${c}`)
+    assert.equal(mailtoHref(`a@b${c}.c`), '#', `email domain ${c}`)
+    for (const url of [`https://x.example/a${c}b`, `http://x.example/?q=${c}`, `mailto:a${c}b@c.d`, `tel:1${c}2`, `/a${c}b`]) {
+      assert.equal(safeUrl(url), '#', JSON.stringify(url))
+    }
+  }
+  for (const bad of ['https://x.example/a b', 'https://x.example/a\\b', '/a b', '/a\\b', 'https://', 'https://x.example/\u0001', 'mailto:']) {
     assert.equal(safeUrl(bad), '#', JSON.stringify(bad))
   }
-  for (const ok of ['https://x.example/?a=1&b=2', "https://x.example/it's", 'https://x.example/?q="a"', '/a?b=1&c=2']) {
-    assert.equal(safeUrl(ok), ok)
-  }
-  assert.equal(mailtoHref('a@b.c', '?subject=Hello&body=Hi'), 'mailto:a@b.c?subject=Hello&body=Hi')
+})
+
+test('links: the helpers and the server use the same rules', () => {
+  const server = readFileSync(new URL('../server/content.mjs', import.meta.url), 'utf8')
+  assert.ok(server.includes(EMAIL.toString()), 'email rule')
+  assert.ok(server.includes(OFF_SITE_LINK.toString()), 'off-site link rule')
+  assert.ok(server.includes(SITE_LINK.toString()), 'site path rule')
+})
+
+test('test helpers: tags and comments are removed completely', async () => {
+  const { stripTags, stripComments } = await import('./harness.mjs')
+  assert.equal(stripTags('<p class="a">Hi <b>there</b></p>'), 'Hi there')
+  assert.equal(stripTags('a<<script>script>b'), 'ascript>b')
+  assert.equal(stripTags('1 > 0'), '1 > 0')
+  assert.equal(stripComments('a<!-- x -->b<!-- y\n-->c'), 'abc')
+  assert.equal(stripComments('a<!<!-- x -->-- y -->b'), 'ab')
+  assert.equal(stripComments('a<!-- open'), 'a<!-- open')
 })

@@ -40,7 +40,7 @@ Keys outside the schema are dropped on save.
 | Part | Rules |
 |---|---|
 | `meta` (optional) | `description`, `shareDescription`: text; empty or absent keeps the built-in page tag |
-| `profile` | name, initials, role, tagline, location, timezone, email (must look like one), availability: required; `socials[]` with `label` and `href` (`https://`, `mailto:`, `tel:` or a local `/` path, not `//`), `handle` text if present |
+| `profile` | name, initials, role, tagline, location, timezone, email (must look like one), availability: required; `socials[]` with `label` and `href` (`https://`, `mailto:`, `tel:` or a local `/` path, not `//`), `handle` text if present; the email and every `href` may not contain spaces, backslashes, or the characters < > & " ' and the backtick (so no `&` in a query string) |
 | `hero` | eyebrow, headline, subline, primaryCta, secondaryCta: required; the headline needs words, not only `|` |
 | `stats[]` | at least one; value and label required, suffix may be empty |
 | `chapters[]` | at least one; unique `id` of lower-case letters, digits and dashes, not reserved (`site-content` is reserved by the page layout); label, kicker, title, body, hint, at least one bullet; `accent` as in 4.1 |
