@@ -9,8 +9,8 @@ reading mode with the same content, and an `/admin` editor that publishes change
 
 | Item | State | Evidence |
 |---|---|---|
-| Application (reading mode, drive, editor, API, content storage) | **live** at https://dipeshpansuriya.tech since 2026-11-26; tested on SQLite and PostgreSQL | [Test results](docs/implementation/Testing-QA-Debugging.md#3-recorded-results-2026-11-26) |
-| GitHub checks on pull requests and `main` (security, quality, automated review, CodeQL, Dependabot) | **done**: green on 2026-11-26; the audit and image-scan checks were red on pull requests from 2026-11-30 (cause in `main`, not in the pull requests) and were addressed in pull request 7 on 2026-12-09 (CI result after the merge not re-read: UNVERIFIED) | [CI and PR checks](docs/CI-AND-PR-CHECKS.md) |
+| Application (reading mode, drive, editor, API, content storage) | **live** at https://dipeshpansuriya.tech since 2026-11-26; tested on SQLite (PostgreSQL: earlier private tree, see Tests) | [Test results](docs/implementation/Testing-QA-Debugging.md#3-recorded-results-2026-11-26) |
+| GitHub checks on pull requests and `main` (security, quality, automated review, CodeQL, Dependabot) | **done**: green on 2026-11-26; the image-scan check was red on pull requests from 2026-11-30 and the audit check by 2026-12-09 (cause in `main`, not in the pull requests) and were addressed in pull request 7 on 2026-12-09 (CI result after the merge not re-read: UNVERIFIED) | [CI and PR checks](docs/CI-AND-PR-CHECKS.md) |
 | GitHub settings (rules for `main`, secret scanning, push protection, Dependabot, CodeQL) | **done**, auto-merge off on purpose | [GitHub policy](docs/GITHUB-POLICY.md) |
 | Jenkins pipeline (main only) | written; **not active**, no job exists | [CI and PR checks](docs/CI-AND-PR-CHECKS.md#1-where-each-check-runs) |
 | Container image pushed to the registry | **done**: release image `1.0.0-ec5b9021` (built from commit `ec5b902` by the manual publish workflow), deployed by digest | [deploy guide](deploy/README.md#release-image-from-github-actions-nothing-is-built-on-the-server) |
@@ -164,7 +164,7 @@ privately: [SECURITY.md](SECURITY.md).
 
 - **Live, with gaps.** Checked on the live site on 2026-11-26: pages, certificates, redirects, security headers and the
   sign-in rate limit. UNVERIFIED: the nightly dump run, a Hostinger weekly backup, a copy of the dumps off the server
-  disk, behaviour after a server reboot. The server runs the PostgreSQL image digest pinned before 2026-12-09; the new pin
+  disk, behaviour after a server reboot. As last recorded (2026-11-26 deploy report), the server runs the PostgreSQL image digest pinned before 2026-12-09; the new pin
   (17.12-alpine3.24) reaches it with the next approved deploy.
 - **Browsers:** checks ran in Chrome only. Safari and Firefox are UNVERIFIED. Real phones, screen readers and foldable
   screens are not tested.

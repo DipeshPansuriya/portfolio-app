@@ -3,8 +3,8 @@
 **Date:** 2026-12-09. **Repository:** https://github.com/DipeshPansuriya/portfolio-app
 
 **Status:** the GitHub checks ran green on the published copy (9 workflow runs, 2026-11-26). From 2026-11-30 the
-`Security audit` check (cross-spawn advisories in the lockfile) and the `Image build and scan` check (new Alpine
-findings) were red on pull requests, with the cause in `main`; pull request 7 (2026-12-09) addresses both, and its CI result after the merge was not re-read for this update
+`Image build and scan` check (new Alpine findings) and, by 2026-12-09, the `Security audit` check (cross-spawn
+advisories in the lockfile) were red on pull requests, with the cause in `main`; pull request 7 (2026-12-09) addresses both, and its CI result after the merge was not re-read for this update
 (UNVERIFIED). The Jenkins pipeline is written but **not active**. The release image was pushed and the site has been live
 since 2026-11-26. Browsers other than Chrome and the items in section 6 are **not done or UNVERIFIED**.
 
