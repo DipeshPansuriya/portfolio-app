@@ -16,7 +16,7 @@ Release 1 takes an approved prototype and makes it ready for production. This pa
 | T5 | Server-rendered hero ([ADR 0003](../adr/0003-prerendered-hero-shell.md)) | hero and data block on `/` only; content cannot break out of the data block; drift test; headline visible with scripts off; local LCP at or under 2500 ms | built |
 | T6 | Web libraries to development dependencies; bundle check; CI gates 1 to 5 | gates pass; a production install brings only `pg` and its dependencies; API tests pass on PostgreSQL | built |
 | T7 | Hardened image, allow-list build context, gates 6 to 8 | non-root; read-only run; no env or data files in the image; scans pass | built |
-| T8 | Server stack, database setup, backup and restore test | stack starts with generated secrets; content survives a recreate; dump restored into a throwaway database | built, local only |
+| T8 | Server stack, database setup, backup and restore test | stack starts with generated secrets; content survives a recreate; dump restored into a throwaway database | built; dump and restore test ran on the server 2026-11-26 |
 | T9 | Pipeline, deploy with rollback, post-deploy checks | pipeline stages match the gate script; rollback rehearsed locally; pipeline not activated | built, not active |
 | T10 | Independent QA on the container | pass or fail per requirement; untested items marked UNVERIFIED | run; see [Testing](../implementation/Testing-QA-Debugging.md) |
 | T11 | Security review | no open High or Critical finding in the app; exceptions accepted by name | run; database image exception in [ADR 0005](../adr/0005-database-storage-and-backups.md) |

@@ -1,6 +1,6 @@
 # Implementation status
 
-**Date:** 2026-11-26  **Status:** Release 1 built and tested locally. Not deployed.
+**Date:** 2026-12-09  **Status:** Release 1 built, tested, and live since 2026-11-26.
 **Related:** [Build plan](../plan/BUILD-PLAN.md), [Architecture](../ARCHITECTURE.md)
 
 ## Status
@@ -10,11 +10,11 @@
 | Web app, API, content in database | built |
 | Production guards, server-rendered hero | built |
 | Tests on SQLite and PostgreSQL | built; results in [Testing](Testing-QA-Debugging.md) |
-| Container image, server stack, backups, deploy and rollback | built; tried locally only |
+| Container image, server stack, backups, deploy and rollback | built; tried locally; image `1.0.0-ec5b9021` deployed on the server 2026-11-26 (rollback not used there) |
 | Jenkins pipeline | written, **not active** |
-| GitHub workflows and settings | files and script in the repository; to be applied at publish; never run on GitHub (UNVERIFIED) |
-| Independent QA, security, database and code reviews | run before the latest fixes |
-| Go-live | not started |
+| GitHub workflows and settings | in the repository and running on GitHub (2026-11-26: green; see [CI and PR checks](../CI-AND-PR-CHECKS.md)) |
+| Independent QA, security, database and code reviews | run; the independent QA re-check of D1-D10 passed on all ten (2026-11-26) |
+| Go-live | done 2026-11-26 (DNS, certificates, redirects, rate limit checked) |
 
 ## Approach
 

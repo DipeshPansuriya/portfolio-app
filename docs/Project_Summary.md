@@ -1,6 +1,6 @@
 # portfolio: project summary
 
-**Date:** 2026-11-26  **Status:** Release 1 built, not deployed. Points that were not checked are marked UNVERIFIED.
+**Date:** 2026-12-09  **Status:** Release 1 live since 2026-11-26. Points that were not checked are marked UNVERIFIED.
 
 ## Executive summary
 
@@ -141,11 +141,11 @@ service level targets yet.
 
 Fixed 15-minute window held in memory, keyed by address, address with email, and per signed-in user for password
 changes; shared counters switch on a stricter mode instead of blocking everyone. A cap on password hashing protects
-the processor. A proxy limit is configured in the server stack (UNVERIFIED on a live proxy).
+the processor. A proxy limit is configured in the server stack. Checked live on 2026-11-26: of 40 quick sign-out requests the first 14 reached the app, then HTTP 429.
 
 ## Phase 17: deployment and CI
 
-`scripts/ci.sh` (eight gates), `Jenkinsfile` (not active), GitHub workflows (to start at publish),
+`scripts/ci.sh` (eight gates), `Jenkinsfile` (not active), GitHub workflows (running; the manual publish workflow built the live image),
 `deploy/deploy.sh`. [deploy guide](../deploy/README.md).
 
 ## Phases 18 and 19: load and capacity
@@ -172,7 +172,7 @@ rate, latency percentiles and growth are not measured (UNVERIFIED).
 | Audit log | no automatic deletion | IP address |
 | Dumps | no automatic deletion | private |
 
-Targets: lose at most 24 hours of edits, restore within 1 hour. Rehearsed locally only. No privacy law review is in
+Targets: lose at most 24 hours of edits, restore within 1 hour. Rehearsed locally; on the server a dump and a restore test into a throwaway database ran at deploy on 2026-11-26. A restore over live data and the nightly dump run are UNVERIFIED. No privacy law review is in
 the repository (UNVERIFIED).
 
 ## Dependencies and licence

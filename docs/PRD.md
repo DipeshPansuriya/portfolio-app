@@ -1,6 +1,6 @@
 # portfolio: product requirements
 
-**Version:** 1.1  **Date:** 2026-11-26  **Status:** Release 1 built, not deployed
+**Version:** 1.1  **Date:** 2026-12-09  **Status:** Built; live since 2026-11-26
 **Related:** [Design](DESIGN.md), [Architecture](ARCHITECTURE.md)
 
 ## 1. Executive summary
@@ -106,7 +106,7 @@ owner's and is not covered by the code licence.
 | 3D too heavy for a device | lazy loading, fallbacks, reading mode |
 | A bad edit breaks the page | validation before storing, history, invalid stored revisions are not served |
 | Database loss | nightly dump and restore test; a copy off the disk is still open |
-| Sign-in abuse | limits, hash cap, proxy rate limit (UNVERIFIED on a live proxy) |
+| Sign-in abuse | limits, hash cap, proxy rate limit (checked on the live proxy, 2026-11-26: 429 after the first 14 of 40 quick requests) |
 
 ## 9. Success measures
 

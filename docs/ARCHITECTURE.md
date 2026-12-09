@@ -1,6 +1,6 @@
 # portfolio: architecture
 
-**Version:** 1.1  **Date:** 2026-11-26  **Status:** Built, not deployed
+**Version:** 1.1  **Date:** 2026-12-09  **Status:** Built; live since 2026-11-26
 **Related:** [PRD](PRD.md), [Design](DESIGN.md), [Database](DATABASE.md), [API](API.md)
 
 ## 1. Overview
@@ -61,7 +61,7 @@ flowchart LR
 
 | Layer | Choice |
 |---|---|
-| Web | React 19, TypeScript 5.9, Vite 8, Tailwind CSS 4, framer-motion, lenis |
+| Web | React 19, TypeScript 7.0, Vite 8, Tailwind CSS 4, framer-motion, lenis |
 | 3D | three, react-three-fiber, drei |
 | Server | Node 26 in the image (`engines` 22.18 or newer), `node:http`, `pg` |
 | Database | PostgreSQL 17; SQLite for local work and tests |
@@ -136,7 +136,7 @@ No metrics, tracing or alerting in release 1.
 
 ## 11. Deployment
 
-Environments: local (SQLite) and production (not live). One container replaced per deploy, with the previous image
+Environments: local (SQLite) and production (live since 2026-11-26). One container replaced per deploy, with the previous image
 kept for rollback: a few seconds of downtime. Files: `deploy/compose.yaml`, `Jenkinsfile`,
 [deploy guide](../deploy/README.md), [ADR 0004](adr/0004-deploy-hostinger-vps.md),
 [ADR 0005](adr/0005-database-storage-and-backups.md).

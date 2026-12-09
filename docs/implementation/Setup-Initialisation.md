@@ -1,6 +1,6 @@
 # Setup and initialisation
 
-**Date:** 2026-11-26  **Status:** Current for local work. Production is not deployed.
+**Date:** 2026-12-09  **Status:** Current for local work. Production is live since 2026-11-26.
 **Related:** [Testing](Testing-QA-Debugging.md), [Authentication and security](Authentication-Security.md),
 [deploy guide](../../deploy/README.md)
 
@@ -82,7 +82,7 @@ Full list: [README](../../README.md#environment-variables). Production refuses t
 CI_OFFLINE=1 sh scripts/ci.sh 5 6   # web files, then the image; needs the pinned base image and a filled npm cache
 ```
 
-Without `CI_OFFLINE=1` the image builds the web files inside Docker, a path that is UNVERIFIED. The full gates, server bootstrap, first deploy, rollback and backups are in the
+Without `CI_OFFLINE=1` the image builds the web files inside Docker; the GitHub Actions release build does this. The full gates, server bootstrap, first deploy, rollback and backups are in the
 [deploy guide](../../deploy/README.md). Each outward step (image push, DNS, deploy) needs the owner's yes.
 
 ## Project scripts

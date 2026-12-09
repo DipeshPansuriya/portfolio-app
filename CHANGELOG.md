@@ -1,9 +1,21 @@
 # Changelog
 
-All notable changes to this project. The version in `package.json` is 1.0.0. **No release is tagged or deployed
-yet.** The public repository starts from a single clean commit, so earlier history is summarised here.
+All notable changes to this project. The version in `package.json` is 1.0.0. The release image `1.0.0-ec5b9021` has
+been deployed since 2026-11-26; no git tag exists. The public repository starts from a single clean commit, so earlier
+history is summarised here.
 
-## 1.0.0 (unreleased)
+## 1.0.0 (deployed 2026-11-26, not tagged)
+
+### Changed and documented (2026-12-09)
+
+- The site is live at https://dipeshpansuriya.tech (since 2026-11-26); `http://` and `www` redirect to it. The docs no
+  longer say "not deployed". The independent re-check of D1-D10 passed on all ten; the docs no longer say "pending".
+- Dev dependency `cross-spawn` 7.0.6 to 7.1.2 (lockfile only; clears three audit advisories; never in the runtime image).
+- The image build now runs `apk upgrade`, so it is not reproducible from the base digest alone; the offline build skips it.
+- PostgreSQL pin `17.11-alpine` to `17.12-alpine3.24`. The server keeps the old digest until the next approved deploy.
+- Accepted findings: three entries for CVE-2026-140044 (BusyBox httpd applet, not started), same expiry 2026-12-27;
+  49 entries (47 ids) in all. Review is due by 2026-12-26.
+- Test count: 168 of 168 on SQLite in the published copy (16 files).
 
 ### Security lows (2026-12-09)
 
@@ -26,7 +38,7 @@ yet.** The public repository starts from a single clean commit, so earlier histo
 
 ### Fixed and documented (2026-11-26)
 
-- Quality defects D1-D10 from the independent QA pass are fixed in the code; the independent re-check is pending.
+- Quality defects D1-D10 from the independent QA pass are fixed in the code. (Update 2026-12-09: the independent re-check passed on all ten.)
 - The HSTS header covers this host only (no `includeSubDomains`).
 - Release pipeline: a build agent (gates 1-8, linux/amd64) and a deploy agent (stages 9-11) with an approval step;
   the deploy refuses without `TRUSTED_PROXY_IPS`; a released database stays on its volume. Not run on Jenkins or on a server.
@@ -75,4 +87,4 @@ yet.** The public repository starts from a single clean commit, so earlier histo
 - Repository protection tightened: the secret scanner catches more password, token and key shapes and skips no
   folder, file type or size; installed hooks also run on branches without them and check the committed tree before a push;
   release tags are set to be immovable; only the comment job of the review workflow can write; the settings check
-  compares more of each ruleset. Not yet applied or run on GitHub.
+  compares more of each ruleset. Not yet applied or run on GitHub. (Update 2026-12-09: the GitHub policy records the settings as applied on 2026-11-26; whether this tightening was part of that is UNVERIFIED.)

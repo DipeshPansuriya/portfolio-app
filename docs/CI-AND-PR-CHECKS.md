@@ -1,10 +1,12 @@
 # CI and pull request checks
 
-**Date:** 2026-11-26. **Repository:** https://github.com/DipeshPansuriya/portfolio-app
+**Date:** 2026-12-09. **Repository:** https://github.com/DipeshPansuriya/portfolio-app
 
-**Status:** the GitHub checks ran green on the published copy (9 workflow runs, 2026-11-26). The Jenkins pipeline is
-written but **not active**. Deploy, image push to the registry, the live server and browsers other than Chrome are
-**not done or UNVERIFIED** (see section 6).
+**Status:** the GitHub checks ran green on the published copy (9 workflow runs, 2026-11-26). From 2026-11-30 the
+`Security audit` check (cross-spawn advisories in the lockfile) and the `Image build and scan` check (new Alpine
+findings) were red on pull requests, with the cause in `main`; pull request 7 (2026-12-09) addresses both, and its CI result after the merge was not re-read for this update
+(UNVERIFIED). The Jenkins pipeline is written but **not active**. The release image was pushed and the site has been live
+since 2026-11-26. Browsers other than Chrome and the items in section 6 are **not done or UNVERIFIED**.
 
 Each check runs the same command you can run on your own machine. Nothing here needs a server.
 
@@ -69,8 +71,8 @@ Never point `TEST_DATABASE_URL` at a server you care about: the tests create and
 
 ## 4. Test files and what they cover
 
-Counts are for the working tree on 2026-11-26. **Recheck pending:** the counts and results below are reviewed again
-after the open code and test changes land. The per-database totals in section 4.2 are the only numbers to quote.
+Counts are for the published copy at commit `9b66274` (2026-12-09), checked with `npm test`: 168 tests in 16 files,
+all passed. The per-database totals in section 4.2 are the numbers to quote.
 
 ### 4.1 By file
 
@@ -95,17 +97,18 @@ after the open code and test changes land. The per-database totals in section 4.
 | `tests/ui.test.mjs` | 6 | intro and win cards stay on screen, gate notice, admin error marks |
 | `tests/harness.mjs` | — | shared helper, not a test |
 
-Total at the current head: **170 tests in 17 files** (2026-11-26). The published copy has 16 files; its count is 168
-once the public copy is rebuilt (not yet run).
+Total in the published copy: **168 tests in 16 files** (2026-12-09). The table lists 17 test files, 170 tests: the
+private tree has one more file, `tests/public-copy.test.mjs` (2 tests), which is not in the published copy.
 
 ### 4.2 Per database (last recorded results)
 
 | Run | SQLite | PostgreSQL | Skipped or todo | Source |
 |---|---|---|---|---|
-| Local, commit `0813095` | 170 of 170 | 170 of 170 | 0 | developer run, 2026-11-26; independent re-check pending |
+| Published copy, commit `9b66274` | 168 of 168 | not run | 0 | `npm test`, 2026-12-09 |
+| Local, commit `0813095` | 170 of 170 | 170 of 170 | 0 | developer run, 2026-11-26 (private tree) |
 | Local, commit `c270d08` (earlier) | 156 of 156 | 156 of 156 | 0 | developer run, 2026-11-26 |
 | Published copy, `main` | 151 of 151 | 151 of 151 | 0 | GitHub job logs of the `Tests` job, `main` and pull request 1, 2026-11-26 |
-| **To recheck after code changes** | pending | pending | must be 0 | rerun `sh scripts/ci.sh 1 3 4` |
+| **After the next code change** | recheck | recheck | must be 0 | rerun `sh scripts/ci.sh 1 3 4` |
 
 A skipped or todo test **fails** gates 3 and 4 (`scripts/no-skips-reporter.mjs`).
 
@@ -124,8 +127,8 @@ A skipped or todo test **fails** gates 3 and 4 (`scripts/no-skips-reporter.mjs`)
 | Browser checks in CI | not in CI. Run by hand in Chrome (headless) only |
 | Safari, Firefox | **UNVERIFIED**: not tested (Safari automation was refused on the test machine) |
 | Real phones, screen readers, foldable devices | **UNVERIFIED** |
-| Deploy, live server, Traefik, TLS, rate limit on a proxy | **not done**; UNVERIFIED (`deploy/README.md`) |
-| Image pushed to the registry | **not done** (release stage not run) |
+| Deploy, live server, Traefik, TLS, rate limit on a proxy | **done 2026-11-26** and checked live (certificates, redirects, 429 on 40 quick sign-out requests). Not proven: nightly dump run, Hostinger weekly backup, reboot behaviour (UNVERIFIED) |
+| Image pushed to the registry | **done**: `1.0.0-ec5b9021`, deployed by digest |
 | Jenkins pipeline | **not active**; written; no job exists |
 | Performance score (Lighthouse) | accessibility, best practices and SEO were recorded earlier; performance **UNVERIFIED** |
 | Code scanning alerts (CodeQL) | triage is open; each alert is **UNVERIFIED** until a person reviews it |

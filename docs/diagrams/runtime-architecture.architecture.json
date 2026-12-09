@@ -34,6 +34,6 @@
   "cards": [
     { "dot": "cyan", "title": "App container", "items": ["Non-root, read-only filesystem, no volume", "One replica, 256 MB limit"] },
     { "dot": "emerald", "title": "Data", "items": ["Newest revision row is the live content", "Storage layout is provisional (ADR 0005)"] },
-    { "dot": "rose", "title": "Not active yet", "items": ["Built and tested locally, not deployed", "Pipeline is not active"] }
+    { "dot": "rose", "title": "Not active yet", "items": ["Jenkins pipeline is not active"] }
   ]
 }

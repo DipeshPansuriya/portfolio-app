@@ -1,7 +1,8 @@
 # VPS deployment of the app
 
-**Date:** 2026-11-26. **Status:** written and rehearsed on one local machine. **Not deployed.** No server has run it.
-Every server step below is **UNVERIFIED** until it runs on the real server.
+**Date:** 2026-12-09. **Status:** rehearsed on one local machine, then **live since 2026-11-26** on one VPS (own-database
+path, release image `1.0.0-ec5b9021` deployed by digest). Steps the server has not run, listed in section 10, stay
+**UNVERIFIED**.
 
 The full commands, variable list, backup and restore steps are in the [deploy guide](../../deploy/README.md). This
 page gives the order and the decisions. Design: [ADR 0004](../adr/0004-deploy-hostinger-vps.md) (server and image) and
@@ -11,7 +12,7 @@ page gives the order and the decisions. Design: [ADR 0004](../adr/0004-deploy-ho
 
 | Part | What | Where it is described |
 |---|---|---|
-| Traefik (expected on the server, not part of this app; **UNVERIFIED**) | TLS certificate and routing to the app; sign-in rate limit labels | [compose.yaml](../../deploy/compose.yaml) labels |
+| Traefik (already on the server, not part of this app; it issued the certificates and applied the labels on 2026-11-26) | TLS certificate and routing to the app; sign-in rate limit labels | [compose.yaml](../../deploy/compose.yaml) labels |
 | `app` | one image: web files, server-rendered first page, API | [Dockerfile](../../Dockerfile) |
 | `postgres` | database (own database), or none when a shared database is used | [compose.yaml](../../deploy/compose.yaml), [compose.shared-db.yaml](../../deploy/compose.shared-db.yaml) |
 | `pg-backup` | nightly dump, and a dump before each deploy | [backup scripts](../../deploy/backup/) |
@@ -26,7 +27,7 @@ page gives the order and the decisions. Design: [ADR 0004](../adr/0004-deploy-ho
    to public after the first push, arrange a copy of the dumps off the server disk.
 3. Set up the two Jenkins agents and the approvers (`DEPLOY_APPROVER`) as in the [CI checks](../CI-AND-PR-CHECKS.md#1-where-each-check-runs). The build agent is linux/amd64 with its own Docker daemon; the deploy agent holds the production socket.
 4. Choose the public host name and point DNS at the server.
-5. Name these go-live settings before the first release (each is an owner decision or a server check; none is done):
+5. Name these go-live settings before the first release (each is an owner decision or a server check). The Jenkins ones are not done; the 2026-11-26 release used the GitHub Actions publish workflow, and `TRUSTED_PROXY_IPS` was set because the deploy refuses without it:
    - `DEPLOY_APPROVER`, a controller setting: the user IDs that may release;
    - the containerd image store on **both** Docker daemons (build and server); switching hides images already present;
    - the Traefik address for `TRUSTED_PROXY_IPS` (required; at most a /16);
@@ -60,8 +61,8 @@ Full list: [env.example](../../deploy/env.example) and [deploy guide, variables]
 4. Sign in, change the owner password, remove `ADMIN_PASSWORD` from `.env` (`bootstrap-env.sh --drop-admin-password`),
    deploy the same tag again.
 5. In the admin page, set the real contact email (the seed holds a placeholder).
-6. Test the sign-in rate limit: 40 quick sign-out requests must end in HTTP 429 (**UNVERIFIED**; no proxy has read
-   these labels yet).
+6. Test the sign-in rate limit: 40 quick sign-out requests must end in HTTP 429. Checked live on 2026-11-26: the first 14
+   reached the app, then 429.
 
 ## 5. Update
 
@@ -108,7 +109,7 @@ commit through the pipeline. Details: [deploy guide, rollback](../../deploy/READ
 |---|---|
 | Container health | the app's built-in `/api/ready` check (container state) |
 | Full post-deploy check | `sh post-deploy-check.sh <image>` (limits, read-only root, dropped capabilities, no published ports, database network isolation) |
-| Public address | `PUBLIC_CHECK=1 sh post-deploy-check.sh` (needs DNS and TLS; **UNVERIFIED**) |
+| Public address | `PUBLIC_CHECK=1 sh post-deploy-check.sh` (needs DNS and TLS; passed at the 2026-11-26 deploy) |
 | Release record | `releases.log` |
 
 ## 9. Troubleshooting
@@ -121,17 +122,19 @@ commit through the pipeline. Details: [deploy guide, rollback](../../deploy/READ
 | Rate limit not applied | the proxy must read the labels; check the network name (`TRAEFIK_NETWORK`) |
 | Both old and new image fail | [deploy guide, rollback](../../deploy/README.md#rollback-on-the-server-in-dockerportfolio) |
 
-## 10. Not done (as of 2026-11-26)
+## 10. Open items (2026-12-09; rows without a newer note are as recorded on 2026-11-26)
 
 | Item | State |
 |---|---|
-| Server check, first deploy, DNS, TLS | not done; UNVERIFIED |
-| Image pushed to the registry | not done |
+| Server check, first deploy, DNS, TLS | done 2026-11-26; site live, http and www redirect to the apex |
+| Image pushed to the registry | done: `1.0.0-ec5b9021` |
 | Jenkins job created | not done |
 | Off-server copy of the dumps | not set up |
-| Shared-database grants on a real server | not checked |
+| Shared-database grants on a real server | not used: the server runs the own-database path |
 | Check of a release tag that exists only in the registry | open (not checked) |
 | Moving an own database to another volume (`DATA_MOVED_TO`) | procedure written; not rehearsed on a full stack (UNVERIFIED) |
 | Jenkins stages 8-11 with the two agents, approval and amd64 build | not run (UNVERIFIED) |
 | Nightly dump running on a server | UNVERIFIED |
-| Restore on a server | UNVERIFIED |
+| Restore test on the server | passed 2026-11-26 (newest dump into a throwaway database; content, users and audit rows match) |
+| Restore over live data | not done |
+| Hostinger weekly backup | not proven to be on (UNVERIFIED) |

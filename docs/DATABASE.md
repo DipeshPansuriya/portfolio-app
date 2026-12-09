@@ -1,6 +1,6 @@
 # portfolio: database
 
-**Version:** 1.1  **Date:** 2026-11-26  **Status:** Built, not deployed
+**Version:** 1.1  **Date:** 2026-12-09  **Status:** Built; live since 2026-11-26
 **Related:** [Architecture](ARCHITECTURE.md), [API](API.md)
 
 ## 1. Overview
@@ -108,5 +108,5 @@ tests run into a throwaway server. Commands, failure signals and the live restor
 ## 10. Verification and gaps
 
 Tests run on SQLite and on PostgreSQL ([Testing](implementation/Testing-QA-Debugging.md)). Dump and restore were
-rehearsed locally with `deploy/rehearse.sh` (own database) and `deploy/rehearse-shared.sh` (shared-database path, stand-in server). UNVERIFIED: the full live restore on a server, other processor
+rehearsed locally with `deploy/rehearse.sh` (own database) and `deploy/rehearse-shared.sh` (shared-database path, stand-in server). On the server, a dump and a restore test into a throwaway database ran at deploy on 2026-11-26. UNVERIFIED: a restore over live data, the nightly dump run, other processor
 architectures, growth rate.

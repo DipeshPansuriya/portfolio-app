@@ -8,7 +8,7 @@ For people and for AI coding assistants that work on this repository. The same r
 ## 1. Project
 
 A one-level interactive portfolio: reading mode, a 3D drive circuit and an `/admin` content editor, served by one
-Node process with PostgreSQL (SQLite for local work). Scope: [PRD](PRD.md). Not deployed.
+Node process with PostgreSQL (SQLite for local work). Scope: [PRD](PRD.md). Live since 2026-11-26.
 
 ## 2. Roles
 

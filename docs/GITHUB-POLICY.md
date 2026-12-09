@@ -9,7 +9,7 @@ off, not yet in the public copy). Checks: `scripts/github_settings.py check`.
 
 ## 1. Rule
 
-`main` is to be protected: no direct push, no force push, no deletion, and merging only through a pull request with
+`main` is protected: no direct push, no force push, no deletion, and merging only through a pull request with
 green required checks. This is done with **repository rulesets**, defined in `scripts/github_settings.py`.
 
 ## 2. Rulesets
@@ -101,7 +101,7 @@ build code ([deploy guide](../deploy/README.md)).
 | Dependabot alerts and security updates | applied (settings check: PASS) |
 | Private vulnerability reporting | applied (settings check: PASS) |
 | CodeQL default setup (`actions`, `javascript-typescript`, `python`) | applied; ran on `main` (2026-11-26). Alerts: triage open, see [CI and PR checks](CI-AND-PR-CHECKS.md#6-not-covered-and-not-done) |
-| Dependabot version updates (`.github/dependabot.yml`: Actions, npm, Docker; weekly) | file present; starts on GitHub |
+| Dependabot version updates (`.github/dependabot.yml`: Actions, npm, Docker; weekly) | running: Dependabot has opened pull requests and bumped dependencies on `main` |
 
 The database image is updated by hand: its digest appears in `deploy/compose.yaml`, `scripts/ci.sh` and the
 acceptance list together, and `deploy/check-pipeline.sh` enforces that they agree.

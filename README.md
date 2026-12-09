@@ -5,16 +5,16 @@ reading mode with the same content, and an `/admin` editor that publishes change
 
 **Repository:** https://github.com/DipeshPansuriya/portfolio-app
 
-**Status (2026-11-26):**
+**Status (2026-12-09):**
 
 | Item | State | Evidence |
 |---|---|---|
-| Application (reading mode, drive, editor, API, content storage) | built; tested on SQLite and PostgreSQL | [Test results](docs/implementation/Testing-QA-Debugging.md#3-recorded-results-2026-11-26) |
-| GitHub checks on pull requests and `main` (security, quality, automated review, CodeQL, Dependabot) | **done**: green on the published repository | [CI and PR checks](docs/CI-AND-PR-CHECKS.md) |
+| Application (reading mode, drive, editor, API, content storage) | **live** at https://dipeshpansuriya.tech since 2026-11-26; tested on SQLite and PostgreSQL | [Test results](docs/implementation/Testing-QA-Debugging.md#3-recorded-results-2026-11-26) |
+| GitHub checks on pull requests and `main` (security, quality, automated review, CodeQL, Dependabot) | **done**: green on 2026-11-26; the audit and image-scan checks were red on pull requests from 2026-11-30 (cause in `main`, not in the pull requests) and were addressed in pull request 7 on 2026-12-09 (CI result after the merge not re-read: UNVERIFIED) | [CI and PR checks](docs/CI-AND-PR-CHECKS.md) |
 | GitHub settings (rules for `main`, secret scanning, push protection, Dependabot, CodeQL) | **done**, auto-merge off on purpose | [GitHub policy](docs/GITHUB-POLICY.md) |
 | Jenkins pipeline (main only) | written; **not active**, no job exists | [CI and PR checks](docs/CI-AND-PR-CHECKS.md#1-where-each-check-runs) |
-| Container image pushed to the registry | **not done** | release stage not run |
-| Deployed on a VPS (server, TLS, DNS, backups on a server) | **not done**; UNVERIFIED | [VPS deployment](docs/implementation/VPS-Deployment.md) |
+| Container image pushed to the registry | **done**: release image `1.0.0-ec5b9021` (built from commit `ec5b902` by the manual publish workflow), deployed by digest | [deploy guide](deploy/README.md#release-image-from-github-actions-nothing-is-built-on-the-server) |
+| Deployed on a VPS (server, TLS, DNS, backups on a server) | **done 2026-11-26**: HTTPS with a Let's Encrypt certificate; `http://` and `www` redirect to the apex. Not proven: the nightly dump run, a Hostinger weekly backup, behaviour after a server reboot (UNVERIFIED) | [VPS deployment](docs/implementation/VPS-Deployment.md) |
 | Browsers other than Chrome, real phones, screen readers | **not done**; UNVERIFIED | [Known limits](#known-limits) |
 
 ## Features
@@ -28,7 +28,7 @@ reading mode with the same content, and an `/admin` editor that publishes change
 | Search and sharing | the production server fills page title, share title, structured data and the no-script note from the live content; two optional description fields |
 | Fast first paint | the server renders the hero into `/`; long-lived compressed assets; no 3D library in the first load |
 | Theme | follows the system until the visitor chooses |
-| Operations | one container image, health and readiness endpoints, audit log, deploy with rollback, nightly database dump and an on-demand restore test (written; not run on a server) |
+| Operations | one container image, health and readiness endpoints, audit log, deploy with rollback, nightly database dump and an on-demand restore test (nightly dump written; the dump and restore test ran on the server at deploy, the nightly run itself is UNVERIFIED) |
 
 Small interface text (buttons, hints, menu labels) stays in code. The portfolio content is stored in the database
 and edited at `/admin`.
@@ -37,12 +37,12 @@ and edited at `/admin`.
 
 | Layer | Choice |
 |---|---|
-| Web | React 19, TypeScript 5.9, Vite 8, Tailwind CSS 4, framer-motion, lenis |
+| Web | React 19, TypeScript 7.0, Vite 8, Tailwind CSS 4, framer-motion, lenis |
 | 3D | three, react-three-fiber, drei |
 | Server | Node.js (`node:http`, no web framework); the only runtime package is `pg` |
 | Database | PostgreSQL 17 in production, built-in SQLite for local work and tests |
 | Tests | `node:test`, 16 test files in the published copy |
-| Delivery | Docker, Docker Compose, Traefik (written); GitHub Actions (running); Jenkins (written, not active) |
+| Delivery | Docker, Docker Compose, Traefik (running on the server); GitHub Actions (running); Jenkins (written, not active) |
 
 ```text
  browser ──> reverse proxy (TLS) ──> app: static files, hero render, API ──> PostgreSQL
@@ -118,7 +118,8 @@ and what is not covered:
 
 | Run | SQLite | PostgreSQL | Skipped or todo | Date |
 |---|---|---|---|---|
-| Local, commit `0813095` (current head) | 170 of 170 | 170 of 170 | 0 | 2026-11-26; independent re-check pending |
+| Published copy, commit `9b66274`, `npm test` (16 files) | 168 of 168 | not run | 0 | 2026-12-09 |
+| Local, commit `0813095` (earlier private tree, 17 files) | 170 of 170 | 170 of 170 | 0 | 2026-11-26 |
 | Local, commit `c270d08` (earlier) | 156 of 156 | 156 of 156 | 0 | 2026-11-26 |
 | Published repository (GitHub runs) | 151 of 151 | 151 of 151 | 0 | 2026-11-26 |
 
@@ -141,10 +142,10 @@ Pull request checks, what each one catches, and how Jenkins runs the same gates 
 
 ## Deploy
 
-One image runs behind a reverse proxy with PostgreSQL. **Not deployed yet.** The order of steps, the decisions still
-open and what is unverified are in the [VPS deployment guide](docs/implementation/VPS-Deployment.md). Commands,
+One image runs behind a reverse proxy with PostgreSQL. **Live since 2026-11-26** at https://dipeshpansuriya.tech
+(`http://` and `www` redirect to it). The order of steps, the decisions still open and what is unverified are in the [VPS deployment guide](docs/implementation/VPS-Deployment.md). Commands,
 variables, backups and rollback: [deploy guide](deploy/README.md). Decisions: [ADR 0004](docs/adr/0004-deploy-hostinger-vps.md)
-and [ADR 0005](docs/adr/0005-database-storage-and-backups.md). The storage choice is provisional and no server has been checked.
+and [ADR 0005](docs/adr/0005-database-storage-and-backups.md). The storage choice is provisional. The live server runs the own-database path; the shared-database and shared-volume paths have not run on it.
 
 ## Security
 
@@ -161,12 +162,16 @@ privately: [SECURITY.md](SECURITY.md).
 
 ## Known limits
 
-- **Not deployed.** Behaviour on a real server, behind a real proxy and with TLS is UNVERIFIED.
+- **Live, with gaps.** Checked on the live site on 2026-11-26: pages, certificates, redirects, security headers and the
+  sign-in rate limit. UNVERIFIED: the nightly dump run, a Hostinger weekly backup, a copy of the dumps off the server
+  disk, behaviour after a server reboot. The server runs the PostgreSQL image digest pinned before 2026-12-09; the new pin
+  (17.12-alpine3.24) reaches it with the next approved deploy.
 - **Browsers:** checks ran in Chrome only. Safari and Firefox are UNVERIFIED. Real phones, screen readers and foldable
   screens are not tested.
 - **QA defects D1-D10** from the last independent QA pass (2026-11-26; narrow-screen contact card, nav links on narrow
   screens, long unbroken words, a gate card and its close button, emoji initials, accent colours, duplicate chapter ids,
-  an admin hint, a reserved chapter id, a headline of only `|`) are **fixed in the code; independent re-check pending**.
+  an admin hint, a reserved chapter id, a headline of only `|`) were **fixed in the code and re-checked by an independent
+  QA pass: all ten passed** (Chrome, headless, SQLite; commit `5de9025` before publishing, 2026-11-26).
   Details: [Testing, QA and debugging](docs/implementation/Testing-QA-Debugging.md).
 - One owner account, no multi-factor sign-in, one application instance.
 - During a sustained flood of sign-in attempts, a new browser (one that has not signed in before) may get 503 and
