@@ -59,16 +59,10 @@ function trim() {
 }
 
 /**
- * Reserve one attempt *before* the password is checked, so parallel requests
- * cannot all pass the gate while the hash is still being computed.
- * `flood`: strict mode was already on. `tripped`: this attempt switched it on.
- * `firstBlock` is true once per block, so the audit log is not flooded.
+ * The refusal an address already earned, or `{ flood }` when none applies yet.
+ * Changes nothing but the one-time `reported` mark.
  */
-export function takeAttempt(ip, subject, { own } = {}) {
-  const now = Date.now()
-  trim()
-  const list = buckets(ip, subject, own)
-
+function refusal(ip, list, now) {
   for (const [key] of list) {
     const entry = !isShared(key) && live(key, now)
     if (entry && entry.blockedUntil > now) return refuse(entry, entry.blockedUntil, now)
@@ -80,6 +74,32 @@ export function takeAttempt(ip, subject, { own } = {}) {
   if (mine && mine.count >= LIMITS.strict) {
     return { ...refuse(mine, mine.firstAt + WINDOW_MS, now), firstBlock: false }
   }
+  return { blocked: false, flood }
+}
+
+/**
+ * Read-only look for a request that carries no proof of a known browser: a
+ * blocked address is refused before any database query. `null` = not blocked.
+ */
+export function checkBlocked(ip, subject) {
+  const result = refusal(ip, buckets(ip, subject), Date.now())
+  return result.blocked ? result : null
+}
+
+/**
+ * Reserve one attempt *before* the password is checked, so parallel requests
+ * cannot all pass the gate while the hash is still being computed.
+ * `flood`: strict mode was already on. `tripped`: this attempt switched it on.
+ * `firstBlock` is true once per block, so the audit log is not flooded.
+ */
+export function takeAttempt(ip, subject, { own } = {}) {
+  const now = Date.now()
+  trim()
+  const list = buckets(ip, subject, own)
+
+  const refused = refusal(ip, list, now)
+  if (refused.blocked) return refused
+  const { flood } = refused
 
   let tripped = false
   let remaining = LIMITS.pair
