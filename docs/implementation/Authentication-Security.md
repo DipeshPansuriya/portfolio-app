@@ -10,7 +10,7 @@ One owner account signs in to `/admin`. Visitors need no account.
 | Item | Value | Code |
 |---|---|---|
 | Password hash | scrypt (N 65536, r 8, p 2; OWASP, 64 MiB), random 16-byte salt, parameters stored with the hash, constant-time compare; an older, cheaper hash still verifies and is rewritten after a correct sign-in | `server/auth.mjs` |
-| Password rules | at least 10 characters, a lower-case letter, an upper-case letter, a number, not starting with a few obvious words | `passwordProblems` |
+| Password rules | at least 12 characters, a lower-case letter, an upper-case letter, a number, not starting with a common password, at least 5 different characters (new passwords only; sign-in is unchanged) | `passwordProblems` |
 | Unknown email | checked against a dummy hash, so timing does not reveal accounts | `server/index.mjs` |
 | Hash cap | one password hash at a time; up to 8 anonymous and 4 trusted requests wait, trusted first; the rest get 503 | `server/hash-gate.mjs` |
 | Session token | 32 random bytes; only its SHA-256 is stored | `server/auth.mjs` |

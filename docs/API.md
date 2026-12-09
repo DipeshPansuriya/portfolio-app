@@ -44,8 +44,9 @@ Error body: `{ "error": string, "errors"?: string[], "retryAfter"?: number }`. A
 Sign-in limits in a 15-minute window: 5 failed tries per address and email, 30 per address; under heavy failure from
 many sources, 2 per address. Password change: 5 per signed-in user. Exact rules: `server/throttle.mjs`.
 
-New passwords need at least 10 characters, a lower-case letter, an upper-case letter and a number, and must not start
-with a few obvious words.
+New passwords need at least 12 characters, a lower-case letter, an upper-case letter and a number, and must not start
+with a common password (also with 0/1/3/4/5/@/$ swapped for letters) or use fewer than 5 different characters. Sign-in does not
+apply this rule, so an older, shorter password keeps working until it is changed.
 
 ## 5. Endpoints
 

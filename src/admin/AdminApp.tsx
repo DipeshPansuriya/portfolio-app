@@ -479,7 +479,7 @@ function AccountPanel({
       <section className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
         <h2 className="font-display text-[15px] font-semibold tracking-tight">Change password</h2>
         <p className="mt-1 text-[11px] leading-snug text-faint">
-          Minimum 10 characters with upper, lower and a number. Changing it invalidates every other
+          Minimum 12 characters with upper, lower and a number, and nothing obvious. Changing it invalidates every other
           session.
         </p>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">

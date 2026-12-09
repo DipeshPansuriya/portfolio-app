@@ -101,14 +101,27 @@ export async function verifyPassword(password, stored) {
   }
 }
 
+// Starts of the passwords people reach for first (checked after lower-casing, undoing 0/1/3/4/5/@/$ and dropping other marks).
+const COMMON = [
+  'password', 'passwd', 'admin', 'administrator', 'letmein', 'qwerty', 'welcome', 'iloveyou', 'changeme',
+  'trustno1', 'monkey', 'dragon', 'football', 'baseball', 'master', 'login', 'princess', 'sunshine',
+  'abc123', '123456', '111111', 'portfolio', 'dipesh', 'secret', 'default', 'test1234',
+]
+const LEET = { 0: 'o', 1: 'l', 3: 'e', 4: 'a', 5: 's', '@': 'a', $: 's' }
+const MIN_PASSWORD = 12
+
+/** Rules for a NEW password (creation and change). Sign-in never calls this, so older passwords keep working. */
 export function passwordProblems(password) {
   const out = []
   if (typeof password !== 'string') return ['Password must be a string']
-  if (password.length < 10) out.push('at least 10 characters')
+  if (password.length < MIN_PASSWORD) out.push(`at least ${MIN_PASSWORD} characters`)
   if (!/[a-z]/.test(password)) out.push('a lowercase letter')
   if (!/[A-Z]/.test(password)) out.push('an uppercase letter')
   if (!/[0-9]/.test(password)) out.push('a number')
-  if (/^(password|admin|letmein|qwerty)/i.test(password)) out.push('something less obvious')
+  const plain = password.toLowerCase().replace(/[01345@$]/g, (c) => LEET[c]).replace(/[^a-z0-9]/g, '')
+  const obvious =
+    COMMON.some((word) => plain.startsWith(word)) || new Set(password.toLowerCase()).size < 5
+  if (obvious) out.push('something less obvious')
   return out
 }
 
