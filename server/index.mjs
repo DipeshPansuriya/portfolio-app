@@ -321,12 +321,31 @@ async function handle(req, res) {
     if (upgraded) {
       // Only if the password was not changed meanwhile. This retires other browsers' device
       // tokens once (they are keyed by the hash); the cookie set below is made from the new one.
-      const { changes } = await db.run('UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ?', [
-        upgraded,
-        user.id,
-        user.password_hash,
-      ])
-      if (changes) signedIn = { ...user, password_hash: upgraded }
+      // The upgrade is a bonus: a failed write must never fail a sign-in that was correct.
+      try {
+        const { changes } = await db.run('UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ?', [
+          upgraded,
+          user.id,
+          user.password_hash,
+        ])
+        if (changes) signedIn = { ...user, password_hash: upgraded }
+        else {
+          // Another sign-in upgraded the row first. Use its hash if it still accepts this
+          // password (one more hash, inside the gate); a changed password gets no session.
+          const fresh = await db.get('SELECT id, email, name, password_hash FROM users WHERE id = ?', [user.id])
+          const again = fresh && fresh.password_hash !== user.password_hash ? enterHash(true) : null
+          if (again) {
+            try {
+              await again.turn
+              if (await verifyPassword(password, fresh.password_hash)) signedIn = fresh
+            } finally {
+              again.done()
+            }
+          }
+        }
+      } catch {
+        console.warn('[admin] could not rewrite the password hash; signed in with the old one')
+      }
     }
 
     await purgeExpiredSessions()

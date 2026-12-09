@@ -96,6 +96,80 @@ test('login: an old hash signs in once, is rewritten with the new cost, and keep
   assert.equal((await s.login('wrong-Passw0rd', EMAIL, from(2))).status, 401)
 })
 
+/**
+ * A preload that meets the rehash UPDATE on either driver and, per SPY_MODE, makes it throw
+ * ('fail') or lets "another sign-in" upgrade the row first so this UPDATE matches nothing ('race').
+ */
+function rehashSpy() {
+  const root = scratch()
+  writeFileSync(
+    join(root, 'spy.mjs'),
+    `
+    import { scryptSync, randomBytes } from 'node:crypto'
+    import { DatabaseSync } from 'node:sqlite'
+    import pg from 'pg'
+    const mode = process.env.SPY_MODE
+    const rehash = /UPDATE users SET password_hash = (\\?|\\$1) WHERE id = (\\?|\\$2) AND password_hash = (\\?|\\$3)/
+    const other = () => {
+      const salt = randomBytes(16)
+      const key = scryptSync(process.env.SPY_PASSWORD, salt, 32, { N: 65536, r: 8, p: 2, maxmem: 128 * 1024 * 1024 })
+      return ['scrypt', 65536, 8, 2, salt.toString('base64url'), key.toString('base64url')].join('$')
+    }
+    const prepare = DatabaseSync.prototype.prepare
+    DatabaseSync.prototype.prepare = function (sql, ...rest) {
+      const statement = prepare.call(this, sql, ...rest)
+      if (!rehash.test(sql)) return statement
+      if (mode === 'fail') throw new Error('simulated: database write failed')
+      const run = statement.run.bind(statement)
+      statement.run = (upgraded, id, old) => (run(other(), id, old), run(upgraded, id, old))
+      return statement
+    }
+    const query = pg.Pool.prototype.query
+    pg.Pool.prototype.query = async function (text, params, ...rest) {
+      if (typeof text === 'string' && rehash.test(text)) {
+        if (mode === 'fail') throw new Error('simulated: database write failed')
+        await query.call(this, text, [other(), params[1], params[2]])
+      }
+      return query.call(this, text, params, ...rest)
+    }
+  `,
+  )
+  return {
+    root,
+    env: {
+      SPY_PASSWORD: PASSWORD,
+      NODE_OPTIONS: `--import=${pathToFileURL(join(root, 'spy.mjs')).href}`,
+    },
+  }
+}
+
+test('login: a failed rehash write does not fail a correct password; the old hash stays valid', async () => {
+  const { root, env } = rehashSpy()
+  const s = await start({ ...env, SPY_MODE: 'fail' }, root)
+  const old = legacyHash(PASSWORD)
+  await s.sql(`UPDATE users SET password_hash = '${old}'`)
+  const first = await s.login()
+  assert.equal(first.status, 200, first.raw.toString())
+  assert.equal((await s.sql('SELECT password_hash FROM users'))[0].password_hash, old)
+  const again = await s.login()
+  assert.equal(again.status, 200, again.raw.toString())
+  assert.equal((await s.login('wrong-Passw0rd', EMAIL, from(3))).status, 401)
+})
+
+test('login: a first sign-in that loses the rehash race to another one still succeeds', async () => {
+  const { root, env } = rehashSpy()
+  const s = await start({ ...env, SPY_MODE: 'race' }, root)
+  const old = legacyHash(PASSWORD)
+  await s.sql(`UPDATE users SET password_hash = '${old}'`)
+  const res = await s.login()
+  assert.equal(res.status, 200, res.raw.toString())
+  assert.match(res.headers['set-cookie'].join(';'), /session|sid/i)
+  const stored = (await s.sql('SELECT password_hash FROM users'))[0].password_hash
+  assert.match(stored, /^scrypt\$65536\$8\$2\$/, 'the other sign-in\'s upgrade is what stays')
+  assert.notEqual(stored, old)
+  assert.equal((await s.login()).status, 200)
+})
+
 /* ------------------------------------------------------ 3. api.ts bad replies */
 
 test('admin api: a proxy error page gives a clean ApiError, not a SyntaxError', async () => {
