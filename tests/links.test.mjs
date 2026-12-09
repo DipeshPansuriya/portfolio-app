@@ -85,14 +85,14 @@ test('test helpers: tags and comments are removed completely', async () => {
 })
 
 test('links: a value with an HTML meta-character, space or backslash gives #', () => {
-  for (const c of ['<', '>', '&', '"', "'", '`']) {
+  for (const c of ['<', '>', '&', '"', "'", '`', '(', ')', ' ', '\\', 'é']) {
     assert.equal(mailtoHref(`a${c}b@c.d`), '#', `email ${c}`)
     assert.equal(mailtoHref(`a@b${c}.c`), '#', `email domain ${c}`)
     for (const url of [`https://x.example/a${c}b`, `http://x.example/?q=${c}`, `mailto:a${c}b@c.d`, `tel:1${c}2`, `/a${c}b`]) {
       assert.equal(safeUrl(url), '#', JSON.stringify(url))
     }
   }
-  for (const bad of ['https://x.example/a b', 'https://x.example/a\\b', '/a b', '/a\\b', 'https://', 'https://x.example/\u0001', 'mailto:']) {
+  for (const bad of ['https://x.example/a b', 'https://x.example/a\\b', '/a b', '/a\\b', 'https://', 'https://x.example/\u0001', 'mailto:', '/:a', 'https://x.example/ü']) {
     assert.equal(safeUrl(bad), '#', JSON.stringify(bad))
   }
 })

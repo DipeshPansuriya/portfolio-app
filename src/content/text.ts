@@ -31,15 +31,15 @@ export const anchorFor = (chapters: { id: string }[]) => chapters[0]?.id ?? 'mai
  */
 
 /*
- * Each rule is one whole-value pattern whose character classes leave out `< > & " ' \``, white space,
- * control characters and `\`, so a value that passes can neither close an attribute nor open a tag.
+ * Each rule is one whole-value pattern built from a short list of allowed ASCII characters (no `< > & " ' \``,
+ * parenthesis, space or `\`), so a value that passes can neither close an attribute nor open a tag.
  * server/content.mjs holds the same patterns letter for letter (tests/links.test.mjs checks it).
  */
-export const EMAIL = /^[^@\s<>&"'`]+@[^@\s<>&"'`]+\.[^@\s<>&"'`]+$/
-/** http(s), mailto or tel: the scheme spelled in lower case, then at least one allowed character. */
-export const OFF_SITE_LINK = /^(?:https?:\/\/|mailto:|tel:)[^\s\u0000-\u001f\u007f<>&"'`\\]+$/
-/** One `/`, never `//` or `/\` (browsers read those as another site), then allowed characters. */
-export const SITE_LINK = /^\/(?![/\\])[^\s\u0000-\u001f\u007f<>&"'`\\]*$/
+export const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z0-9-]{2,}$/
+/** http(s), mailto or tel: the scheme spelled in lower case, then at least one URL character. */
+export const OFF_SITE_LINK = /^(?:https?:\/\/|mailto:|tel:)[A-Za-z0-9._~:/?#\[\]@!$*+,;=%-]+$/
+/** One `/`, then nothing or a first character that is not `/` or `:` (a second `/` would leave the site), then URL characters. */
+export const SITE_LINK = /^\/(?:[A-Za-z0-9._~?#\[\]@!$*+,;=%-][A-Za-z0-9._~:/?#\[\]@!$*+,;=%-]*)?$/
 const FRAGMENT = /^[a-z0-9-]+$/
 
 /** `mailto:` link for an email address, with an optional fixed query such as `?subject=Hello`. */

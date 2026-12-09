@@ -194,15 +194,19 @@ test('links: an address or link with a character the page would not show is refu
     const res = await s.call('/api/content', { method: 'PUT', headers, body: { content: next } })
     return [res.status, res.data?.errors ?? []]
   }
-  for (const c of ['<', '>', '&', '"', "'", '`', ' ']) {
-    const [status, errors] = await save((x) => (x.profile.email = `a${c}b@example.com`))
-    assert.equal(status, 422, `email ${JSON.stringify(c)}`)
-    assert.match(errors.join(), /^profile\.email must look like an email/, JSON.stringify(errors))
+  const emailMessage = 'profile.email must look like an email, with only letters, digits and . _ % + - in it (ASCII)'
+  const hrefMessage = 'profile.socials[0].href may only use letters, digits and . _ ~ : / ? # [ ] @ ! $ * + , ; = % - (no & or spaces)'
+  for (const c of ['<', '>', '&', '"', "'", '`', ' ', '(', ')', '\\', 'é']) {
+    for (const email of [`a${c}b@example.com`, `a@exam${c}ple.com`]) {
+      const [status, errors] = await save((x) => (x.profile.email = email))
+      assert.equal(status, 422, JSON.stringify(email))
+      assert.deepEqual(errors, [emailMessage], JSON.stringify(email))
+    }
   }
-  for (const href of ['https://x.example/?a=1&b=2', "https://x.example/it's", 'https://x.example/a b', 'https://x.example/a\\b', '/a<b', 'mailto:a&b@example.com']) {
+  for (const href of ['https://x.example/?a=1&b=2', "https://x.example/it's", 'https://x.example/a b', 'https://x.example/a\\b', 'https://x.example/(a)', 'https://x.example/é', '/a<b', '/:a', 'mailto:a&b@example.com']) {
     const [status, errors] = await save((x) => (x.profile.socials[0].href = href))
     assert.equal(status, 422, href)
-    assert.deepEqual(errors, ['profile.socials[0].href must not contain spaces, backslashes or any of < > & " \' `'], href)
+    assert.deepEqual(errors, [hrefMessage], href)
   }
   for (const email of ['hello@example.com', 'a.b+c@sub.example.co.uk']) assert.equal((await save((x) => (x.profile.email = email)))[0], 200, email)
   for (const href of ['https://www.linkedin.com/in/x?a=1', 'mailto:a@example.com', 'tel:+100', '/resume.pdf']) {
