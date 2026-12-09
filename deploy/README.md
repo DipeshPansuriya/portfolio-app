@@ -610,6 +610,12 @@ nothing in the database. Treat Docker access on the server as access to these va
 Renewing or changing the list needs a new owner decision. With a shared server the pinned image still runs the
 dump and restore-test jobs; the server's own image is its owner's.
 
+Pin change, 2026-12-09: the pin moved from `postgres:17.11-alpine` (sha256:eee6c6e1...) to
+`postgres:17.12-alpine3.24` (sha256:077a1443...), same major version 17, to clear new HIGH findings (busybox,
+OpenSSL, libxml2). No id was added or removed and no date moved: the list is the owner's decision and still
+applies by id and package version, so a finding on a changed package version needs review before 2026-12-26.
+The server keeps its old digest until a later approved deploy; the new digest is a new image pull there.
+
 ## Before the first deploy (each outward step needs the owner's yes)
 
 1. VPS read-only check: memory, disk, Docker and Compose versions, Traefik mode and network, **a shared
