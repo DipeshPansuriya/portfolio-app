@@ -32,7 +32,7 @@ A if one is found, else B. The app container itself has no volume in every optio
   `deploy/postgres-init/10-app-role.sh` on first start.
 - Role `portfolio_backup`, read only, for the dump and restore-test jobs (secret `BACKUP_DB_PASSWORD`). Same init
   script.
-- Image `postgres:17.11-alpine` pinned by digest.
+- Image `postgres:17.12-alpine3.24` pinned by digest.
 - `mem_limit: 256m`, `shared_buffers=64MB`, `max_connections=20`, internal network only.
 
 ## Backups
@@ -60,7 +60,7 @@ A if one is found, else B. The app container itself has no volume in every optio
 Decided by the owner on 2026-11-26, after a security review.
 **Review by 2026-12-26 or before go-live, whichever comes first.**
 
-- Scope: the one pinned digest of `postgres:17.11-alpine` named in `deploy/compose.yaml`.
+- Scope: the one pinned digest of `postgres:17.12-alpine3.24` named in `deploy/compose.yaml`.
 - Findings are accepted one by one, each tied to a package version and an expiry date, in
   `deploy/postgres-accepted.trivyignore.yaml`. Any new finding still fails the gate, and the application image has
   no exceptions.

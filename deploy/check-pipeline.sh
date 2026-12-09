@@ -34,11 +34,11 @@ accepted=deploy/postgres-accepted.trivyignore.yaml
   die 'the accept list was made for another PostgreSQL digest: the owner has to accept again'
 count() { grep -cE "$1" "$accepted" || true; }
 ids="$(sed -n 's/^  - id: //p' "$accepted" | sort -u | wc -l | tr -d ' ')"
-[ "$ids" = 46 ] && [ "$(count '^  - id: CVE-[0-9]+-[0-9]+$')" = 46 ] &&
-  [ "$(count '^    expired_at: 2026-12-27$')" = 46 ] &&
-  [ "$(count '^    purls: \["pkg:[^"@]+@[^"]+"\]$')" = 46 ] ||
-  die 'the accept list must hold the 46 accepted ids, each with its package version and the expiry date'
-echo 'ok: 46 accepted PostgreSQL findings, one image, one expiry date, no effect on the app scan'
+[ "$ids" = 47 ] && [ "$(count '^  - id: CVE-[0-9]+-[0-9]+$')" = 49 ] &&
+  [ "$(count '^    expired_at: 2026-12-27$')" = 49 ] &&
+  [ "$(count '^    purls: \["pkg:[^"@]+@[^"]+"\]$')" = 49 ] ||
+  die 'the accept list must hold the 49 accepted entries (47 ids), each with its package version and the expiry date'
+echo 'ok: 49 accepted PostgreSQL entries (47 ids), one image, one expiry date, no effect on the app scan'
 
 # Nightly dump on, nothing deleted automatically.
 job="$(sed -n '/^  pg-backup:$/,/^  pg-restore-test:$/p' deploy/compose.yaml)"
