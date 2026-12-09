@@ -39,6 +39,7 @@ import {
   purgeExpiredSessions,
   rotateCsrf,
   createDeviceToken,
+  deviceTokenShape,
   deviceId,
   DEVICE_SECONDS,
   needsRehash,
@@ -274,8 +275,9 @@ async function handle(req, res) {
     const source = addressKey(ip)
     const deviceToken = parseCookies(req.headers.cookie)[DEVICE_COOKIE]
     // A blocked address is turned away before the database is asked anything. A request that
-    // carries a device token is looked up first: only the user's own hash can prove the token.
-    if (!deviceToken) {
+    // carries a well-formed device token is looked up first: only the user's own hash can prove
+    // it. A junk or expired cookie is treated as no cookie at all.
+    if (!deviceTokenShape(deviceToken)) {
       const early = checkBlocked(source, email)
       if (early) {
         if (early.firstBlock) await audit('auth.throttled', { actor: email, ip })

@@ -5,6 +5,7 @@
 import { randomBytes, scrypt, timingSafeEqual, createHash, createHmac } from 'node:crypto'
 import { promisify } from 'node:util'
 import { db, driver } from './db.mjs'
+import { createLimiter } from './hash-gate.mjs'
 
 // OWASP: N=2^16, r=8, p=2 (64 MiB) is as strong as N=2^17, r=8, p=1 and fits the container's memory limit.
 // Every hash stores its own N, r and p, so older hashes keep verifying and are upgraded at sign-in.
@@ -13,7 +14,12 @@ const SCRYPT = { N: 65536, r: 8, p: 2, keylen: 32 }
 const SCRYPT_MAXMEM = 128 * 1024 * 1024
 const SESSION_HOURS = 8
 // Async so a burst of logins cannot stall every other request.
-const derive = promisify(scrypt)
+const deriveKey = promisify(scrypt)
+// About 68 MB of memory per hash and a 256 MB container: never more than two at once, the rest wait.
+const HASH_PARALLEL = 2
+const limitHashing = createLimiter(HASH_PARALLEL)
+const derive = (...args) => limitHashing(() => deriveKey(...args))
+export const hashingStats = () => limitHashing.stats()
 
 /* ------------------------------------------------------------ known devices */
 
@@ -29,6 +35,17 @@ export function createDeviceToken(user) {
   const expires = Date.now() + DEVICE_SECONDS * 1000
   const nonce = randomBytes(12).toString('base64url')
   return `${expires}.${nonce}.${deviceMac(user, expires, nonce).toString('base64url')}`
+}
+
+/**
+ * Cheap check, no secret needed: three dot-separated parts, an expiry in the future and a
+ * 32-byte mac. A cookie that fails it cannot be a device token, so it earns no early pass.
+ */
+export function deviceTokenShape(token) {
+  const parts = String(token || '').split('.')
+  if (parts.length !== 3) return false
+  const [expires, nonce, mac] = parts
+  return /^\d{1,16}$/.test(expires) && Number(expires) > Date.now() && nonce.length > 0 && Buffer.from(mac, 'base64url').length === 32
 }
 
 /** The token's id when it is genuine and current for `user`, else `null`. */
