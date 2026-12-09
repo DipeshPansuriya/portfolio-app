@@ -658,7 +658,7 @@ Still not met, no exception recorded:
 | Retention rule for old files | written, off (`BACKUP_PRUNE=0`) until the owner allows deleting |
 | Separate live and ready probes | the app serves `/api/health` and `/api/ready`; Docker has one health check, on ready |
 | No root | the application, database, scanners and helpers are not root; access to the Docker socket still equals root |
-| Fail on High/Critical | the 46 accepted PostgreSQL findings (above) |
+| Fail on High/Critical | the 49 accepted PostgreSQL entries (above) |
 | Image published to a public registry, one push, deploy | not pushed, not deployed |
 | Registry retention | none |
 | Staging, then the same digest in production | no staging target |

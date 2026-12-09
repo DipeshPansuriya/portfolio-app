@@ -214,3 +214,15 @@ vulnerabilities:
     purls: ["pkg:apk/alpine/libxslt@1.1.43-r3"]
     expired_at: 2026-12-27
     statement: "libxslt: needs a superuser to install the xml2 extension; the app roles are not superusers"
+  - id: CVE-2026-140044
+    purls: ["pkg:apk/alpine/busybox@1.37.0-r31"]
+    expired_at: 2026-12-27
+    statement: "BusyBox httpd applet only: image starts postgres (no httpd, no BusyBox network service), no published port, internal network, read-only root, user 70, caps dropped; fix 1.37.0-r32 is not yet in the official postgres image; remove when a digest with r32 is pinned"
+  - id: CVE-2026-140044
+    purls: ["pkg:apk/alpine/busybox-binsh@1.37.0-r31"]
+    expired_at: 2026-12-27
+    statement: "BusyBox httpd applet only: image starts postgres (no httpd, no BusyBox network service), no published port, internal network, read-only root, user 70, caps dropped; fix 1.37.0-r32 is not yet in the official postgres image; remove when a digest with r32 is pinned"
+  - id: CVE-2026-140044
+    purls: ["pkg:apk/alpine/ssl_client@1.37.0-r31"]
+    expired_at: 2026-12-27
+    statement: "BusyBox httpd applet only: image starts postgres (no httpd, no BusyBox network service), no published port, internal network, read-only root, user 70, caps dropped; fix 1.37.0-r32 is not yet in the official postgres image; remove when a digest with r32 is pinned"
