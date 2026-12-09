@@ -151,7 +151,7 @@ gate6() {
     cp -R dist dist-server "$workdir/web/"
     node deploy/offline-npm-cache.mjs "$workdir/npm"
     set -- "$@" --network none --build-context "web=$workdir/web" --build-context "npmcache=$workdir/npm" \
-      --build-arg NPM_FLAGS=--offline
+      --build-arg NPM_FLAGS=--offline --build-arg APK_UPGRADE=0
   fi
   docker build "$@" -t "$APP_IMAGE" .
   echo "[ci] built $APP_IMAGE"

@@ -398,7 +398,9 @@ sh deploy/check-scripts.sh                               # seconds, no Docker
 
 `CI_OFFLINE=1` builds without network: the web files from gate 5 replace the Dockerfile's `web` stage and
 `pg` comes from the npm cache. **The full in-Docker web build (stage `webbuild`) is UNVERIFIED**: it needs
-Linux builds of rolldown, oxide and lightningcss from the npm registry.
+Linux builds of rolldown, oxide and lightningcss from the npm registry. It also skips the Dockerfile's
+`apk upgrade` (`APK_UPGRADE=0`), so an offline image can still hold Alpine packages that gate 7 flags;
+the CI and release builds run the upgrade.
 
 ## Rollback (on the server, in `/docker/portfolio`)
 
