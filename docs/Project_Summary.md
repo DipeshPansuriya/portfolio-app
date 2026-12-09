@@ -50,7 +50,7 @@ portfolio/
 | framer-motion, lenis | ^14.14.0, ^1.3.11 | motion, scrolling |
 | Node.js | 26 in the image; 22.18 or newer | server, no web framework |
 | pg | ^8.23.1 | the only runtime package |
-| PostgreSQL | 17.11 image, pinned by digest | production database |
+| PostgreSQL | 17.12 image (Alpine 3.24), pinned by digest | production database |
 | SQLite (`node:sqlite`) | built into Node | local and tests |
 
 ## Phase 4: running

@@ -47,7 +47,12 @@ RUN chmod -R u=rwX,go=rX /app
 # The base filesystem without what only a build needs: npm, npx, the C headers, the apk
 # program. /lib/apk/db stays: the vulnerability scan reads the package list from it.
 FROM base AS trimmed
-RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
+# Alpine security fixes released after the base image was built (busybox, ssl_client, libcrypto3,
+# libssl3 failed gate 7). Needs the network, so the offline build skips it: APK_UPGRADE=0.
+ARG APK_UPGRADE=1
+# hadolint ignore=DL3017
+RUN if [ "$APK_UPGRADE" = 1 ]; then apk upgrade --no-cache; fi \
+ && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
     /usr/local/include/node /sbin/apk /usr/lib/libapk.so* /var/cache/apk/*
 
 # Copied into an empty image, not built on top of the base image: what was removed above

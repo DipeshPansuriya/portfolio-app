@@ -24,7 +24,7 @@ cd "$(dirname "$0")/.."
 # The one place the app image is named (a server records what it runs in release.env).
 IMAGE_REPO=ghcr.io/dipeshpansuriya/portfolio-app
 SOURCE_REPO=https://github.com/DipeshPansuriya/portfolio-app
-PG_IMAGE=postgres:17.11-alpine@sha256:eee6c6e1b0894fa4fe0075eb054af9fd1cf39a35321c2d4110626cfe506411fb
+PG_IMAGE=postgres:17.12-alpine3.24@sha256:077a1443ef005d4b796aff69027438245e61d5eebc7901c1dd8cbad43b88438f
 TRIVY_IMAGE=aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
 GITLEAKS_IMAGE=zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
 TRIVY_DB=ghcr.io/aquasecurity/trivy-db:2
@@ -151,7 +151,7 @@ gate6() {
     cp -R dist dist-server "$workdir/web/"
     node deploy/offline-npm-cache.mjs "$workdir/npm"
     set -- "$@" --network none --build-context "web=$workdir/web" --build-context "npmcache=$workdir/npm" \
-      --build-arg NPM_FLAGS=--offline
+      --build-arg NPM_FLAGS=--offline --build-arg APK_UPGRADE=0
   fi
   docker build "$@" -t "$APP_IMAGE" .
   echo "[ci] built $APP_IMAGE"

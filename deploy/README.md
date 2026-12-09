@@ -398,7 +398,9 @@ sh deploy/check-scripts.sh                               # seconds, no Docker
 
 `CI_OFFLINE=1` builds without network: the web files from gate 5 replace the Dockerfile's `web` stage and
 `pg` comes from the npm cache. **The full in-Docker web build (stage `webbuild`) is UNVERIFIED**: it needs
-Linux builds of rolldown, oxide and lightningcss from the npm registry.
+Linux builds of rolldown, oxide and lightningcss from the npm registry. It also skips the Dockerfile's
+`apk upgrade` (`APK_UPGRADE=0`), so an offline image can still hold Alpine packages that gate 7 flags;
+the CI and release builds run the upgrade.
 
 ## Rollback (on the server, in `/docker/portfolio`)
 
@@ -608,6 +610,12 @@ nothing in the database. Treat Docker access on the server as access to these va
 Renewing or changing the list needs a new owner decision. With a shared server the pinned image still runs the
 dump and restore-test jobs; the server's own image is its owner's.
 
+Pin change, 2026-12-09: the pin moved from `postgres:17.11-alpine` (sha256:eee6c6e1...) to
+`postgres:17.12-alpine3.24` (sha256:077a1443...), same major version 17, to clear new HIGH findings (busybox,
+OpenSSL, libxml2). No id was added or removed and no date moved: the list is the owner's decision and still
+applies by id and package version, so a finding on a changed package version needs review before 2026-12-26.
+The server keeps its old digest until a later approved deploy; the new digest is a new image pull there.
+
 ## Before the first deploy (each outward step needs the owner's yes)
 
 1. VPS read-only check: memory, disk, Docker and Compose versions, Traefik mode and network, **a shared
@@ -650,7 +658,7 @@ Still not met, no exception recorded:
 | Retention rule for old files | written, off (`BACKUP_PRUNE=0`) until the owner allows deleting |
 | Separate live and ready probes | the app serves `/api/health` and `/api/ready`; Docker has one health check, on ready |
 | No root | the application, database, scanners and helpers are not root; access to the Docker socket still equals root |
-| Fail on High/Critical | the 46 accepted PostgreSQL findings (above) |
+| Fail on High/Critical | the 49 accepted PostgreSQL entries (above) |
 | Image published to a public registry, one push, deploy | not pushed, not deployed |
 | Registry retention | none |
 | Staging, then the same digest in production | no staging target |
