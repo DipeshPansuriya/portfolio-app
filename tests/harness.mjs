@@ -154,8 +154,8 @@ export async function start(env = {}, root = scratch()) {
   /** Rows from this server's database; the same SQL has to work on both engines. */
   const sql = async (text) => {
     if (db.DATABASE_URL) return query(db.DATABASE_URL, text)
-    // Writable only for the INSERT a test uses to plant a damaged row.
-    const file = new DatabaseSync(db.DSH_DB_FILE, { readOnly: !text.startsWith('INSERT') })
+    // Writable only for the INSERT or UPDATE a test uses to plant a damaged or old row.
+    const file = new DatabaseSync(db.DSH_DB_FILE, { readOnly: !/^(INSERT|UPDATE)/.test(text) })
     try {
       return file.prepare(text).all()
     } finally {

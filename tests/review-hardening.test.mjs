@@ -7,7 +7,6 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { DatabaseSync } from 'node:sqlite'
 import { start, scratch, source, PASSWORD, EMAIL } from './harness.mjs'
 
 // The server modules open a SQLite file when imported: keep it in a throwaway folder.
@@ -80,12 +79,10 @@ test('passwords: a hash made with the old cost still verifies and is marked for 
   assert.equal(needsRehash('garbage'), false, 'an unreadable hash is not "upgraded" into a new one')
 })
 
-test('login: an old hash signs in once, is rewritten with the new cost, and keeps working', async (t) => {
+test('login: an old hash signs in once, is rewritten with the new cost, and keeps working', async () => {
   const s = await start()
-  if (s.database.DATABASE_URL) return t.skip('SQLite only: the test plants the old hash directly')
-  const file = new DatabaseSync(s.database.DSH_DB_FILE)
-  file.prepare('UPDATE users SET password_hash = ?').run(legacyHash(PASSWORD))
-  file.close()
+  // The hash is base64url text with `$` separators: safe inside a plain quoted literal on both engines.
+  await s.sql(`UPDATE users SET password_hash = '${legacyHash(PASSWORD)}'`)
   const read = async () => (await s.sql('SELECT password_hash FROM users'))[0].password_hash
 
   assert.equal((await s.login('wrong-Passw0rd')).status, 401)
