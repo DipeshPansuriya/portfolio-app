@@ -9,7 +9,7 @@ import { isBuiltin } from 'node:module'
 import { build, createServer } from 'vite'
 import { createElement as h } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { scratch, start, source } from './harness.mjs'
+import { scratch, start, source, stripComments } from './harness.mjs'
 
 const seed = JSON.parse(readFileSync(join(source, 'content/site.json'), 'utf8'))
 const PAGE = '<!doctype html><html><head><title>spa</title></head><body><div id="root"></div></body></html>'
@@ -163,7 +163,7 @@ test('shell: without the server bundle the plain page is served', async () => {
 
 /** Layout-relevant outline: tags (a look-alike span stands for a button), classes and text. */
 function outline(html, rootClass) {
-  const parts = html.replace(/<!--.*?-->/gs, '').match(/<[^>]*>|[^<]+/g)
+  const parts = stripComments(html).match(/<[^>]*>|[^<]+/g)
   const from = parts.findIndex((p) => p.includes(`class="${rootClass}"`))
   assert.ok(from >= 0, `no element with class "${rootClass}"`)
   const result = []

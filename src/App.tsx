@@ -8,7 +8,7 @@ import { CursorGlow, GrainOverlay } from './components/Atmosphere'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { DriveFallback } from './game/DriveFallback'
 import { ContentProvider, useContent } from './content/ContentProvider'
-import { anchorFor } from './content/text'
+import { anchorFor, fragmentHref } from './content/text'
 import { useTheme } from './hooks/useTheme'
 import { getLenis, useSmoothScroll } from './hooks/useSmoothScroll'
 
@@ -46,7 +46,7 @@ function Shell() {
       {/* inert takes the whole page out of tab order and the accessibility tree */}
       <div inert={drive}>
         <a
-          href={`#${anchorFor(content.chapters)}`}
+          href={fragmentHref(anchorFor(content.chapters))}
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-70 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-3 focus:text-sm focus:text-bg"
         >
           Skip to content

@@ -3,7 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { useContent } from '../content/ContentProvider'
 import type { Chapter } from '../content/types'
 import { ArrowUpRight } from './Icons'
-import { contactChapterId } from '../content/text'
+import { contactChapterId, mailtoHref, safeUrl } from '../content/text'
 
 type Props = {
   chapter: Chapter
@@ -93,7 +93,7 @@ export function ChapterBlock({ chapter, index, total, onDrive }: Props) {
           {chapter.id === contactChapterId(content.chapters) && (
             <div className="relative mt-6 flex flex-wrap items-center gap-2">
               <a
-                href={`mailto:${content.profile.email}`}
+                href={mailtoHref(content.profile.email)}
                 className="inline-flex items-center gap-2 rounded-lg bg-ink px-3.5 py-2 text-[12px] font-medium text-bg transition-transform hover:-translate-y-px"
               >
                 {content.profile.email}
@@ -104,7 +104,7 @@ export function ChapterBlock({ chapter, index, total, onDrive }: Props) {
                 .map((s, i) => (
                   <a
                     key={i}
-                    href={s.href}
+                    href={safeUrl(s.href)}
                     target="_blank"
                     rel="noreferrer noopener"
                     className="inline-flex items-center gap-2 rounded-lg border border-line-strong bg-surface px-3.5 py-2 text-[12px] text-ink transition-colors hover:bg-surface-2"

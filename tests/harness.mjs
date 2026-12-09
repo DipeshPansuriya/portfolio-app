@@ -165,3 +165,26 @@ export async function start(env = {}, root = scratch()) {
   return { root, call, login, signedIn, sql, stop, database: db, log: () => log }
 }
 
+
+/** The text of `html` with every tag dropped: a plain scan, so no half-removed tag can be left behind. */
+export function stripTags(html) {
+  let text = ''
+  let inTag = false
+  for (const ch of html) {
+    if (ch === '<') inTag = true
+    else if (ch === '>' && inTag) inTag = false
+    else if (!inTag) text += ch
+  }
+  return text
+}
+
+/** `html` without its comments. Repeats until none is left, so `<!<!---->--` cannot turn into a new one. */
+export function stripComments(html) {
+  let out = html
+  for (;;) {
+    const start = out.indexOf('<!--')
+    const end = start < 0 ? -1 : out.indexOf('-->', start + 4)
+    if (end < 0) return out
+    out = out.slice(0, start) + out.slice(end + 3)
+  }
+}

@@ -24,6 +24,43 @@ export const contactChapterId = (chapters: { id: string }[]) =>
 /** Where "skip to content" and "read it instead" should land. */
 export const anchorFor = (chapters: { id: string }[]) => chapters[0]?.id ?? 'main'
 
+/*
+ * Links built from editable content. The server refuses bad values on save (server/content.mjs);
+ * each helper repeats the same rule where the value is used, so the browser never trusts that alone.
+ * A value that fails the rule becomes '#'.
+ */
+
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
+const FRAGMENT = /^[a-z0-9-]+$/
+const SCHEME = /^(https?:\/\/|mailto:|tel:)/
+/** One `/`, then not another `/`, a `\`, whitespace or a control character (browsers read those as `//`). */
+const SITE_PATH = /^\/(?![/\\\s\u0000-\u001f\u007f])/
+const SAFE_PROTOCOLS = ['http:', 'https:', 'mailto:', 'tel:']
+
+/** `mailto:` link for an email address, with an optional query such as `?subject=Hello`. */
+export function mailtoHref(email: string, query = ''): string {
+  if (!EMAIL.test(email)) return '#'
+  return `mailto:${email}${query}`
+}
+
+/** `value` when it is an http(s), mailto or tel address or a path on this site, else '#'. */
+export function safeUrl(value: string): string {
+  if (SITE_PATH.test(value)) return value
+  if (!SCHEME.test(value)) return '#'
+  try {
+    if (!SAFE_PROTOCOLS.includes(new URL(value).protocol)) return '#'
+  } catch {
+    return '#'
+  }
+  return value
+}
+
+/** `#id` for a chapter id that is lowercase letters, digits and hyphens, else '#'. */
+export function fragmentHref(id: string): string {
+  if (!FRAGMENT.test(id)) return '#'
+  return `#${id}`
+}
+
 /** What a reader counts as characters: an emoji or an accented letter stays whole. */
 const characters = (text: string) => Array.from(new Intl.Segmenter().segment(text), (part) => part.segment)
 

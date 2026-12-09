@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useContent } from '../content/ContentProvider'
+import { mailtoHref, safeUrl } from '../content/text'
 import { CheckIcon, CopyIcon, ArrowUpRight } from './Icons'
 
 export function Contact() {
@@ -15,7 +16,7 @@ export function Contact() {
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1800)
     } catch {
-      window.location.href = `mailto:${profile.email}`
+      window.location.href = mailtoHref(profile.email)
     }
   }
 
@@ -54,7 +55,7 @@ export function Contact() {
 
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <a
-                  href={`mailto:${profile.email}`}
+                  href={mailtoHref(profile.email)}
                   className="group min-w-0 font-display text-[clamp(1.1rem,2.4vw,1.6rem)] font-semibold tracking-[-0.03em] text-ink underline-offset-[6px] transition-colors hover:text-accent hover:underline"
                 >
                   {/* A narrow card breaks the address before the domain first. */}
@@ -79,7 +80,7 @@ export function Contact() {
 
             <div className="flex flex-col gap-2.5">
               <a
-                href={`mailto:${profile.email}?subject=Hello`}
+                href={mailtoHref(profile.email, '?subject=Hello')}
                 className="group flex items-center justify-between rounded-xl bg-ink px-4 py-3.5 text-[13px] font-medium text-bg transition-transform duration-300 hover:-translate-y-0.5"
               >
                 {contact.primaryLabel}
@@ -90,7 +91,7 @@ export function Contact() {
                 .map((s, i) => (
                   <a
                     key={i}
-                    href={s.href}
+                    href={safeUrl(s.href)}
                     target="_blank"
                     rel="noreferrer noopener"
                     className="group flex items-center justify-between rounded-xl border border-line-strong bg-bg/40 px-4 py-3.5 text-[13px] text-ink transition-colors hover:bg-surface-2"

@@ -1,4 +1,5 @@
 import { useContent } from '../content/ContentProvider'
+import { safeUrl } from '../content/text'
 import { scrollToSection } from '../hooks/useSmoothScroll'
 import { ArrowUpRight } from './Icons'
 
@@ -47,7 +48,7 @@ export function Footer() {
                 {profile.socials.map((s, i) => (
                   <a
                     key={i}
-                    href={s.href}
+                    href={safeUrl(s.href)}
                     target={s.href.startsWith('http') ? '_blank' : undefined}
                     rel="noreferrer noopener"
                     className="group inline-flex items-center gap-1 py-1.5 text-[12px] text-muted transition-colors hover:text-ink"
