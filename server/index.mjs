@@ -74,6 +74,9 @@ const HOST = process.env.HOST || '127.0.0.1'
 const PROD = process.env.NODE_ENV === 'production'
 const COOKIE = 'dp_session'
 const MAX_BODY = 512 * 1024
+/** Sign-in and password change: an email, and one or two passwords of at most 1024 characters, even with every one escaped as \\uXXXX. */
+const MAX_AUTH_BODY = 16 * 1024
+const positive = (value, fallback) => (Number(value) > 0 ? Number(value) : fallback)
 const DEVICE_COOKIE = 'dp_device'
 const MAX_EMAIL = 254
 const MAX_PASSWORD = 1024
@@ -148,12 +151,12 @@ const sessionCookie = (token, maxAge) => cookie(COOKIE, token, maxAge)
 /** Survives sign-out on purpose: it keeps this browser out of other people's throttling. */
 const deviceCookie = (user) => cookie(DEVICE_COOKIE, createDeviceToken(user), DEVICE_SECONDS, '/api/auth')
 
-async function readJson(req) {
+async function readJson(req, limit = MAX_BODY) {
   const chunks = []
   let size = 0
   for await (const chunk of req) {
     size += chunk.length
-    if (size > MAX_BODY) throw Object.assign(new Error('Payload too large'), { status: 413 })
+    if (size > limit) throw Object.assign(new Error('Payload too large'), { status: 413 })
     chunks.push(chunk)
   }
   if (!chunks.length) return {}
@@ -265,7 +268,7 @@ async function handle(req, res) {
   /* ---- auth ---- */
 
   if (path === '/api/auth/login' && method === 'POST') {
-    const body = await readJson(req)
+    const body = await readJson(req, MAX_AUTH_BODY)
     const email = String(body.email || '').trim().toLowerCase()
     const password = String(body.password || '')
     if (email.length > MAX_EMAIL || password.length > MAX_PASSWORD) {
@@ -388,7 +391,7 @@ async function handle(req, res) {
   if (path === '/api/auth/password' && method === 'POST') {
     const session = await requireSession(req, res, { csrf: true })
     if (!session) return
-    const body = await readJson(req)
+    const body = await readJson(req, MAX_AUTH_BODY)
     const current = String(body.current || '')
     const next = String(body.next || '')
     if (current.length > MAX_PASSWORD || next.length > MAX_PASSWORD) {
@@ -529,6 +532,14 @@ async function boot() {
       else res.end()
     })
   })
+
+  // A client that dribbles its request head or body must not hold a socket for ever.
+  server.headersTimeout = positive(process.env.HEADERS_TIMEOUT_MS, 15_000)
+  server.requestTimeout = positive(process.env.REQUEST_TIMEOUT_MS, 30_000)
+  // Longer than the reverse proxy's 90 s idle limit towards this app, so the proxy never reuses a socket this side just closed.
+  server.keepAliveTimeout = positive(process.env.KEEP_ALIVE_TIMEOUT_MS, 95_000)
+  // Node checks these limits on a timer: the default of 30 s would make a 15 s limit fire late.
+  server.connectionsCheckingInterval = Math.min(5_000, Math.max(250, Math.floor(server.headersTimeout / 2)))
 
   server.listen(PORT, HOST, () => {
     console.log(`[admin] API on http://${HOST}:${PORT}${PROD ? ' (serving dist/)' : ''}`)
