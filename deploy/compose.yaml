@@ -90,16 +90,13 @@ services:
       traefik.http.routers.portfolio-auth.entrypoints: websecure
       traefik.http.routers.portfolio-auth.tls.certresolver: letsencrypt
       traefik.http.routers.portfolio-auth.service: portfolio
-      traefik.http.routers.portfolio-auth.middlewares: portfolio-auth-source,portfolio-auth-total
+      traefik.http.routers.portfolio-auth.middlewares: portfolio-auth-source
       # Per client address (the address Traefik sees): 30 a minute, bursts of 15.
       traefik.http.middlewares.portfolio-auth-source.ratelimit.average: "30"
       traefik.http.middlewares.portfolio-auth-source.ratelimit.period: 1m
       traefik.http.middlewares.portfolio-auth-source.ratelimit.burst: "15"
-      # All clients together (one bucket for the host name): 3 a second, bursts of 30.
-      traefik.http.middlewares.portfolio-auth-total.ratelimit.average: "3"
-      traefik.http.middlewares.portfolio-auth-total.ratelimit.period: 1s
-      traefik.http.middlewares.portfolio-auth-total.ratelimit.burst: "30"
-      traefik.http.middlewares.portfolio-auth-total.ratelimit.sourcecriterion.requesthost: "true"
+      # No shared bucket on purpose: one bucket for the whole host would let a stranger lock the
+      # owner out of sign-in before the app sees the request. The app caps total hashing itself.
 
   postgres:
     <<: *postgres

@@ -472,8 +472,8 @@ check 'and removes nothing then' [ -z "$(removed six)" ]
 
 # --------------------------------------------- keep list of pipeline stage 11's clean-up
 # That script, taken from the Jenkinsfile: the helper prints one state file, then fails.
-mkdir "$tmp/keep" "$tmp/keep/scripts"
-echo 'echo "cleaned with: $KEEP_IMAGES"' >"$tmp/keep/scripts/ci.sh"
+mkdir "$tmp/keep" "$tmp/keep/deploy"
+echo 'echo "cleaned with: $KEEP_IMAGES"' >"$tmp/keep/deploy/clean-images.sh"
 cat >"$tmp/keep/docker" <<'EOF'
 #!/bin/sh
 echo 'APP_IMAGE=repo/p:now'
@@ -481,7 +481,7 @@ exit "${STUB_READ:-0}"
 EOF
 chmod 755 "$tmp/keep/docker"
 keep_list() { # [NAME=value ...]
-  script="$(sed -n '/^ *state="\$(docker run /,/sh scripts\/ci.sh --clean-images$/p' "$here/../Jenkinsfile")"
+  script="$(sed -n '/^ *state="\$(docker run /,/sh deploy\/clean-images.sh$/p' "$here/../Jenkinsfile")"
   [ -n "$script" ] || { echo 'no clean-up script found' >&2; return 2; }
   (cd "$tmp/keep" && env PATH="$tmp/keep:$PATH" DEPLOY_USER=1000:1000 DEPLOY_CLI_IMAGE=cli@sha256:0 "$@" sh -euc "$script" >out 2>&1)
 }
