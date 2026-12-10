@@ -1,6 +1,6 @@
 # ADR 0004: One image on the Hostinger VPS, Jenkins pipeline
 
-Date: 2026-11-26. Status: Accepted as design. Nothing deployed.
+Date: 2026-11-26. Status: Accepted as design. Update 2026-12-09: deployed since 2026-11-26 through the GitHub Actions publish workflow, not Jenkins.
 
 ## Context
 
@@ -34,8 +34,7 @@ log rotation 10 MB x 3 (or journald if the host uses it), health check on `/api/
 
 **Routing.** Network `web` (external, Traefik) plus internal `portfolio-data` for the database.
 Router rule `Host(${PORTFOLIO_HOST})`, `websecure`, `letsencrypt`, service port 4319.
-UNVERIFIED: the Traefik network mode and name on the target server. Check the live server (read-only) before the
-labels are final.
+The labels routed traffic and obtained certificates on the live server on 2026-11-26.
 
 **Config and secrets.**
 
@@ -71,14 +70,14 @@ a DNS or TLS fault would otherwise fail the older image too.
 
 **Hardening added 2026-11-26, after review.**
 - Traefik rate limit on `/api/auth/*` and every POST: per client address and one shared bucket.
-  UNVERIFIED against a live Traefik.
+  Checked live on 2026-11-26: 429 after the first 14 of 40 quick requests.
 - Two Jenkins agents: `portfolio-build` runs gates 1-8 on `main` with its own Docker daemon, never the production
   socket; `portfolio-deploy` holds the socket and runs stages 9-11 only after an approval by the users named in
   `DEPLOY_APPROVER`. Installs run no package scripts.
 
 ## Consequences and gaps
 
-- Jenkins is not active: the local repository has no remote and no Jenkins job exists.
+- Jenkins is not active: no Jenkins job exists. The 2026-11-26 release used the GitHub Actions publish workflow instead.
 - Each deploy restarts one container: a few seconds of downtime. This misses the standard's
   "rolling update with no downtime" and is accepted because login throttle and content copy are per process.
 - Autoscaling and namespace quota lines of the standard do not apply to compose.

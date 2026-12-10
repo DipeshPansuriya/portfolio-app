@@ -1,6 +1,8 @@
 # Repository hardening checklist
 
-**Date:** 2026-11-26  **Status:** First publish not done yet.
+**Date:** 2026-12-09  **Status:** First publish done 2026-11-26. The GitHub settings in sections 4 and 5 were applied the
+same day (see [GitHub policy](GITHUB-POLICY.md): settings check 44 passed, 1 failed). The cells below that still say "At
+publish" or "not run" were written before publishing and were not re-checked one by one: each is UNVERIFIED on its own.
 
 An ordered list for taking this repository from "code on GitHub" to "protected and checkable". Record a control as
 done only after seeing it work. Details: [GitHub policy](GITHUB-POLICY.md), [Push policy](PUSH-POLICY.md).
@@ -85,8 +87,8 @@ State words:
 | 7.1 | Base images pinned by digest, no `latest` | In repo (audit SA-11) |
 | 7.2 | Image runs as a non-root user, read-only in the stack | In repo (audit SA-11, CI gate 8) |
 | 7.3 | Image labelled with version and commit | In repo (`Dockerfile`, CI gate 6) |
-| 7.4 | Secret and vulnerability scan of the image | In repo (CI gate 7); not run on GitHub |
-| 7.5 | Release checksum or signature | Not in place: there is no release |
+| 7.4 | Secret and vulnerability scan of the image | In repo (CI gate 7); runs on GitHub in `quality.yml` |
+| 7.5 | Release checksum or signature | Not in place: no git tag exists; the image is deployed by digest |
 
 ## 8. Prove the controls
 

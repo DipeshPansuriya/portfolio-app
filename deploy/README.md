@@ -3,7 +3,9 @@
 Date: 2026-11-26. Design: [ADR 0004](../docs/adr/0004-deploy-hostinger-vps.md),
 [ADR 0005](../docs/adr/0005-database-storage-and-backups.md).
 
-**Status: tested on one Mac only. The pipeline is not active. No image is pushed and nothing is deployed.**
+**Status (2026-12-09): live since 2026-11-26.** The release image `1.0.0-ec5b9021` was published once by the GitHub
+Actions workflow below and deployed by digest on one VPS (own-database path). The Jenkins pipeline is written and **not
+active**. The rest was tested on one Mac; sections marked UNVERIFIED have not run on the server.
 A second way to publish the image, without Jenkins: [Release image from GitHub Actions](#release-image-from-github-actions-nothing-is-built-on-the-server).
 **Storage: one volume (an existing shared one if the server has it). Shared PostgreSQL if the server has one,
 else the own database of `compose.yaml`; which applies is PROVISIONAL until a check of the target server.**
@@ -45,7 +47,7 @@ The site is served on `PORTFOLIO_HOST`, set to the owner's main domain (owner, 2
 written in these files. `www.<host>` gets a permanent redirect to `https://<host>`, path kept (Traefik router
 `portfolio-www`). Before the first deploy: DNS records for both names to the server, and check that no other
 router there already answers them. `post-deploy-check.sh` fails without the redirect label; with
-`PUBLIC_CHECK=1` it warns when the public redirect does not answer. UNVERIFIED against a live Traefik.
+`PUBLIC_CHECK=1` it warns when the public redirect does not answer. Checked live on 2026-11-26: `http://` and `www` redirect to the apex over HTTPS.
 
 The app sends `Strict-Transport-Security: max-age=31536000` for this host only (`server/index.mjs`):
 browsers that visited insist on HTTPS for this host for a year. Other subdomains are not affected.
@@ -134,7 +136,7 @@ touches the stack.
 ## Release image from GitHub Actions (nothing is built on the server)
 
 For a release without Jenkins: the server has too little free memory to build.
-Workflow `.github/workflows/publish-image.yml`, **UNVERIFIED: it has not run yet**.
+Workflow `.github/workflows/publish-image.yml`. It ran on `main` for the live release `1.0.0-ec5b9021` (2026-11-26).
 
 ```
  started by hand on main (workflow_dispatch)
@@ -309,7 +311,7 @@ use `DATA_MOVED_TO=<old volume>`. The old volume is never removed by these steps
 
 ## Shared PostgreSQL
 
-Use it when the server already runs one (**UNVERIFIED: the server has not been checked**). It must be
+Use it when the server already runs one. The live server runs the own-database path, so this path has not run there (**UNVERIFIED**). It must be
 PostgreSQL 15, 16 or 17 (`pg_dump` 17), reachable on a private Docker network. Compose as above.
 
 1. `sh bootstrap-env.sh --shared-db <db host> <db network> <public host> <admin email>` (`DB_PORT=<port>` in
@@ -398,8 +400,8 @@ sh deploy/check-scripts.sh                               # seconds, no Docker
 ```
 
 `CI_OFFLINE=1` builds without network: the web files from gate 5 replace the Dockerfile's `web` stage and
-`pg` comes from the npm cache. **The full in-Docker web build (stage `webbuild`) is UNVERIFIED**: it needs
-Linux builds of rolldown, oxide and lightningcss from the npm registry. It also skips the Dockerfile's
+`pg` comes from the npm cache. The full in-Docker web build (stage `webbuild`) needs
+Linux builds of rolldown, oxide and lightningcss from the npm registry; it ran in the GitHub Actions release build (no workflow sets `CI_OFFLINE`). It also skips the Dockerfile's
 `apk upgrade` (`APK_UPGRADE=0`), so an offline image can still hold Alpine packages that gate 7 flags;
 the CI and release builds run the upgrade.
 
@@ -516,8 +518,7 @@ alone can miss). Over the limit Traefik answers 429.
   per address and per address and account (`throttle.mjs`).
 - With a CDN in front (`TRUST_PROXY=2`) all visitors share the CDN's address: add
   `...ratelimit.sourcecriterion.ipstrategy.depth: "1"` to `portfolio-auth-source` first.
-- **UNVERIFIED: no Traefik has read these labels.** After the first deploy: 40 quick
-  `POST /api/auth/logout` requests must end in 429, also with `curl --path-as-is .../x/../api/auth/logout`.
+- Checked on the live Traefik on 2026-11-26: of 40 quick `POST /api/auth/logout` requests the first 14 reached the app, then 429. After a deploy, repeat the test, also with `curl --path-as-is .../x/../api/auth/logout`.
 
 ## Backup and restore
 
@@ -550,8 +551,8 @@ disk space monthly.
   (alert channel: not chosen).
 - Restore test: before go-live, then monthly. It builds the throwaway database in memory (192 MB; the one-shot
   container may use 320 MB while it runs).
-- Dumps are on the same disk as the database: a copy off this disk or a Hostinger VPS backup is still needed
-  (UNVERIFIED).
+- Dumps are on the same disk as the database: a copy off this disk or a Hostinger VPS backup is still needed. A
+  Hostinger weekly backup is not proven to be on (UNVERIFIED), and no off-disk copy was recorded on 2026-11-26.
 - Data checksums are on for an own database created from now on; an existing one would need `pg_checksums` offline.
 
 ### Restore over the live database
@@ -604,7 +605,7 @@ nothing in the database. Treat Docker access on the server as access to these va
 |---|---|
 | Decision | owner, 2026-11-26: findings accepted by name, for a limited time, after a security review |
 | Scope | the pinned digest only, each id tied to its package version. The app image has no exceptions |
-| Review | **by 2026-12-26 or before go-live, whichever is first** |
+| Review | **by 2026-12-26** (the site went live on 2026-11-26, before this review; it is still open) |
 | Expiry | gate 7 fails from 2026-12-27 00:00 UTC. "Before go-live" is not enforced by the gate: step 2 below |
 | Also fails on | any finding not on the list, or a changed pin (`check-pipeline.sh`) |
 | Conditions | database network internal, 5432 never published (`post-deploy-check.sh`); database containers as user 70:70 (`compose.yaml`, `ci.sh`); a reachable pre-login finding reopens the decision |
@@ -614,8 +615,10 @@ dump and restore-test jobs; the server's own image is its owner's.
 
 Pin change, 2026-12-09: the pin moved from `postgres:17.11-alpine` (sha256:eee6c6e1...) to
 `postgres:17.12-alpine3.24` (sha256:077a1443...), same major version 17, to clear new HIGH findings (busybox,
-OpenSSL, libxml2). No id was added or removed and no date moved: the list is the owner's decision and still
-applies by id and package version, so a finding on a changed package version needs review before 2026-12-26.
+OpenSSL, libxml2). The pin change itself added or removed no id and moved no date. Afterwards three entries for
+CVE-2026-140044 (BusyBox httpd applet; packages busybox, busybox-binsh, ssl_client 1.37.0-r31, fixed in r32 but not yet
+in the official image) were added with the same expiry 2026-12-27: 49 entries, 47 ids. The list is the owner's decision
+and applies by id and package version. Review before 2026-12-26; remove those entries when a digest with r32 is pinned.
 The server keeps its old digest until a later approved deploy; the new digest is a new image pull there.
 
 ## Before the first deploy (each outward step needs the owner's yes)
@@ -661,7 +664,7 @@ Still not met, no exception recorded:
 | Separate live and ready probes | the app serves `/api/health` and `/api/ready`; Docker has one health check, on ready |
 | No root | the application, database, scanners and helpers are not root; access to the Docker socket still equals root |
 | Fail on High/Critical | the 49 accepted PostgreSQL entries (above) |
-| Image published to a public registry, one push, deploy | not pushed, not deployed |
+| Image published to a public registry, one push, deploy | done: `1.0.0-ec5b9021` pushed once, deployed by digest (2026-11-26) |
 | Registry retention | none |
 | Staging, then the same digest in production | no staging target |
-| Live usage within limits | nothing is deployed |
+| Live usage within limits | after the first deploy (2026-11-26): app 32, postgres 37, backup 0.5 MiB of limits 256, 256, 64 MiB; not re-measured since |

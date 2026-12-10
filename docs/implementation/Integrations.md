@@ -1,6 +1,6 @@
 # Integrations
 
-**Date:** 2026-11-26  **Status:** Nothing external is live: the project is not deployed.
+**Date:** 2026-12-09  **Status:** The project is live since 2026-11-26; at run time it calls no third-party service.
 
 The running site calls **no third-party service**. The browser may talk only to its own origin
 (Content-Security-Policy `connect-src 'self'`, set in `server/index.mjs`). The integrations below are build, CI and
@@ -21,8 +21,8 @@ deploy tools, plus outbound links.
 | GitHub Actions, CodeQL, Dependabot | source host features | checks and updates | `.github/` | running on the published copy |
 | Jenkins | CI/CD | release stages | `Jenkinsfile` | written, **not active** |
 | GitHub Container Registry (ghcr.io) | container registry | image push at release (stage 9) | `Jenkinsfile`, `scripts/ci.sh` | nothing pushed |
-| Traefik with Let's Encrypt | reverse proxy and TLS | routing, TLS, sign-in rate limit | labels in `deploy/compose.yaml` | written; UNVERIFIED on a live server |
-| Virtual server | host | runs the Docker stack | [ADR 0004](../adr/0004-deploy-hostinger-vps.md) | target; not checked, not deployed |
+| Traefik with Let's Encrypt | reverse proxy and TLS | routing, TLS, sign-in rate limit | labels in `deploy/compose.yaml` | running on the live server; certificates and 429 rate limit checked 2026-11-26 |
+| Virtual server | host | runs the Docker stack | [ADR 0004](../adr/0004-deploy-hostinger-vps.md) | in use: one Hostinger VPS runs the stack (live since 2026-11-26) |
 
 ## Notes
 
@@ -50,7 +50,7 @@ cache made by `deploy/offline-npm-cache.mjs`.
 | PostgreSQL | the test suite on a throwaway PostgreSQL (`scripts/ci.sh` gate 4) |
 | Image and scans | gates 6 to 8; `deploy/check-pipeline.sh` |
 | Deploy and rollback | `deploy/check-scripts.sh` (stand-ins), `deploy/rehearse.sh` and `deploy/rehearse-shared.sh` (throwaway stacks) |
-| Traefik rate limit | manual test after the first deploy; UNVERIFIED |
+| Traefik rate limit | manual test after the first deploy; done 2026-11-26 (429 after the first 14 of 40 quick requests) |
 
 ## Failure behaviour
 

@@ -1,6 +1,6 @@
 # portfolio: API
 
-**Version:** 1.1  **Date:** 2026-11-26  **Status:** Built, not deployed
+**Version:** 1.1  **Date:** 2026-12-09  **Status:** Built; live since 2026-11-26
 **Related:** [Architecture](ARCHITECTURE.md), [Database](DATABASE.md)
 
 ## 1. Overview

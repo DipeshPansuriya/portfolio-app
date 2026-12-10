@@ -1,6 +1,6 @@
 # Authentication and security
 
-**Date:** 2026-11-26  **Status:** Describes the code. Not checked on a live server: the project is not deployed.
+**Date:** 2026-12-09  **Status:** Describes the code. Live since 2026-11-26; only the checks listed in the [deploy guide](../../deploy/README.md) were run on the server.
 
 One owner account signs in to `/admin`. Visitors need no account.
 **Related:** [SECURITY.md](../../SECURITY.md), [API](../API.md), [Push policy](../PUSH-POLICY.md)
@@ -53,7 +53,7 @@ is stored (422). Database queries use parameters.
 
 IPv6 addresses are counted per /64 network. The limits are designed so that a stranger cannot lock the owner out
 from a different address. They live in memory, in one process, and reset on restart. The compose file also sets a
-rate limit at the proxy (UNVERIFIED on a live proxy). Heavy abuse can still make sign-in unavailable for a while.
+rate limit at the proxy (checked live on 2026-11-26: 429 after the first 14 of 40 quick requests). Heavy abuse can still make sign-in unavailable for a while.
 Use a long, random password.
 
 **Known limitation:** during a sustained flood of sign-in attempts, a new browser (one that has not signed in

@@ -122,7 +122,7 @@ Assume a pushed secret is compromised, however quickly it is removed.
 Run locally on 2026-11-26, on a scratch clone. Blocked as expected: a fake GitHub token, an environment password
 line, a forced `.env`, a forced database file, a new password in a fixture file, a broken JavaScript file, a broken
 shell file, a missing scanner, and a push of a commit made with the hook bypassed. The token value was never printed.
-The CI jobs have not run on GitHub (UNVERIFIED).
+The CI jobs ran on GitHub later (green on 2026-11-26, see [CI and PR checks](CI-AND-PR-CHECKS.md)).
 
 The rules and hooks were tightened later. `tests/repo-guards.test.mjs`, part of `npm test`, covers the new secret
 shapes, file sizes and types, the history, range and tree scans, and the hook installer

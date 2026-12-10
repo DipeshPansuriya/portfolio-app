@@ -2,6 +2,9 @@
 
 Date: 2026-11-26. Status: **PROVISIONAL.** Decision 1A (owner, 2026-11-26): one volume; the dumps share it with the own database.
 
+Update 2026-12-09: deployed since 2026-11-26 on the own-database path (option 1A); storage stays provisional. See
+[deploy guide](../../deploy/README.md). The text below is the 2026-11-26 record.
+
 Option B is built and tested locally. It stays provisional until a read-only check of the target server (an existing
 shared PostgreSQL means A; B also needs 1 GB `MemAvailable` and 5 GB free disk). Nothing is deployed. The owner
 decided on 2026-11-26: nightly backup on with no automatic deletion, and the PostgreSQL image findings accepted for

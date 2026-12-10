@@ -1,7 +1,8 @@
 # Testing, QA and debugging
 
-**Date:** 2026-11-26  **Status:** Results are from local runs on one Mac. GitHub workflows and a live server are
-untested (UNVERIFIED).
+**Date:** 2026-12-09  **Status:** Most results are from local runs on one Mac (2026-11-26). GitHub workflows ran green
+on 2026-11-26. The live site was checked on 2026-11-26 (see the [deploy guide](../../deploy/README.md)); the items it
+did not cover stay UNVERIFIED.
 
 ## 1. Gates
 
@@ -53,11 +54,24 @@ Static checks without Docker: `sh deploy/check-pipeline.sh`, `sh deploy/check-sc
 
 ## 3. Recorded results (2026-11-26)
 
-Newest result: 170 of 170 on SQLite and 170 of 170 on PostgreSQL, local, at commit `0813095` (2026-11-26; independent
-re-check pending). Earlier: 156 of 156 on each database at `c270d08`. The published copy passed 151 of 151 on both
-databases in its GitHub runs (2026-11-26). Counts are rechecked after each code change.
+Newest result: 168 of 168 on SQLite, 0 skipped, `npm test` on the published copy at commit `9b66274` (2026-12-09; 16 test
+files; PostgreSQL not run in that check). Earlier: 170 of 170 on SQLite and on PostgreSQL at commit `0813095`, and
+156 of 156 on each database at `c270d08` (both 2026-11-26, a private tree with one more file). The published copy passed
+151 of 151 on both databases in its GitHub runs (2026-11-26). Counts are rechecked after each code change.
 
-Sections 3.1 to 3.3 are developer runs, not an independent pass. Newest first.
+### 3.0 Independent QA re-check of defects D1-D10 (2026-11-26)
+
+Commit `5de9025` before publishing, production build, SQLite, Google Chrome headless, widths 280 to 1440 px.
+Verdict: **pass on all ten** (D1 contact card with a long email, D2 nav links hidden, D3 long unbroken text, D4 stats at
+the limit, D5 gate card close button and notice, D6 half characters in initials, D7 five or seven digit accent, D8 a
+marked field in a closed chapter, D9 availability hint, D10 reserved id and a headline of `|`). Also passed: an admin
+edit shows on the public page (10 of 10, again after a restart) and an upgrade from an earlier database (7 of 7). The
+same checks fail on the older build, so they do detect the defects.
+
+Not covered by that pass: the test suites (separate gate), PostgreSQL, Safari, Firefox, real devices, screen readers
+(all UNVERIFIED).
+
+Sections 3.1 to 3.3 are developer runs, not an independent pass. Newest first after 3.0.
 
 ### 3.1 Latest code: repository protection
 
