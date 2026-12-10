@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { createServer } from 'vite'
 import { createElement as h } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { scratch, start, source } from './harness.mjs'
+import { scratch, start, source, stripTags } from './harness.mjs'
 
 const seed = JSON.parse(readFileSync(join(source, 'content/site.json'), 'utf8'))
 const template = readFileSync(join(source, 'index.html'), 'utf8')
@@ -69,7 +69,7 @@ function head(html) {
     ogDescription: meta('property', 'og:description'),
     person: JSON.parse(ld[0][1]),
     noscript,
-    text: unescape(noscript.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim(),
+    text: unescape(stripTags(noscript.replace(/<style>[\s\S]*?<\/style>/, ''))).replace(/\s+/g, ' ').trim(),
     links: [...noscript.matchAll(/href="([^"]*)"/g)].map((m) => unescape(m[1])),
   }
 }
@@ -126,7 +126,7 @@ test('head: content cannot break out of a tag, an attribute or the data blocks',
   const content = edited((c) => {
     c.profile.name = nasty
     c.profile.role = nasty
-    c.profile.socials = [{ label: nasty, handle: '', href: `https://example.test/"><img src=x onerror=1>` }]
+    c.profile.socials = [{ label: nasty, handle: '', href: 'https://example.test/a-b' }]
     c.meta = { description: nasty, shareDescription: nasty }
   })
   assert.equal((await save(s, await s.signedIn(), content)).status, 200)
@@ -139,6 +139,9 @@ test('head: content cannot break out of a tag, an attribute or the data blocks',
   assert.equal(now.description, nasty)
   assert.equal(now.person.name, nasty)
   assert.deepEqual(now.links, [content.profile.socials[0].href])
+  // A link that could break out of its attribute never gets this far.
+  const breakout = edited((c) => (c.profile.socials[0].href = 'https://example.test/"><img src=x onerror=1>'))
+  assert.equal((await save(s, await s.signedIn(), breakout)).status, 422)
 })
 
 test('head: with no web profile the noscript line offers the email', async () => {
@@ -321,6 +324,65 @@ test('contact buttons: they survive a renamed or removed `contact` chapter', asy
       onNext: noop,
     })
     assert.ok(card.includes(mail), `drive card of ${holder}`)
+  }
+})
+
+/** Every page piece that links to the owner's address, socials or a chapter, rendered with `content`. */
+async function linkPieces(content) {
+  const { buildTrack } = await load('/src/game/track.ts')
+  const zone = buildTrack(content.chapters).gates.find((g) => g.id === 'contact')
+  const card = {
+    zone,
+    holdLeft: null,
+    holdPaused: false,
+    onHoldPause: noop,
+    onClose: noop,
+    onJumpToSection: noop,
+    onNext: noop,
+  }
+  return [
+    await render('/src/components/Chapters.tsx', 'Chapters', content, { onDrive: noop }),
+    await render('/src/components/Contact.tsx', 'Contact', content),
+    await render('/src/components/Footer.tsx', 'Footer', content),
+    await render('/src/game/ZonePanel.tsx', 'ZonePanel', content, card),
+  ]
+}
+
+test('links: valid content renders the same links as before', async () => {
+  const [chapters, contact, footer, panel] = await linkPieces(seed)
+  const mail = `href="mailto:${seed.profile.email}"`
+  // The skip link lives in the page shell, which needs a browser: the helper's own test covers its output.
+  assert.match(read('src/App.tsx'), /href=\{fragmentHref\(anchorFor\(content\.chapters\)\)\}/)
+  for (const [name, html] of [['chapters', chapters], ['contact', contact], ['panel', panel]]) {
+    assert.ok(html.includes(mail), `${name} mail link`)
+  }
+  assert.ok(contact.includes(`href="mailto:${seed.profile.email}?subject=Hello"`), 'contact primary button')
+  for (const s of seed.profile.socials) {
+    assert.ok(footer.includes(`href="${s.href}"`), `footer ${s.label}`)
+    if (s.href.startsWith('http')) {
+      assert.ok(chapters.includes(`href="${s.href}"`), `chapters ${s.label}`)
+      assert.ok(contact.includes(`href="${s.href}"`), `contact ${s.label}`)
+    }
+  }
+})
+
+test('links: content that slipped past the server cannot make a script or off-site link', async () => {
+  const hostile = edited((c) => {
+    c.profile.email = 'javascript:alert(1)'
+    c.profile.socials = [
+      { label: 'A', href: 'javascript:alert(1)' },
+      { label: 'B', href: 'http:evil.example' },
+      { label: 'C', href: '//evil.example' },
+      { label: 'D', href: '/\\evil.example' },
+      { label: 'E', href: 'data:text/html,x' },
+      { label: 'F', href: 'httpjavascript:alert(1)' },
+    ]
+    c.chapters[0].id = 'x" onmouseover="alert(1)'
+  })
+  for (const html of await linkPieces(hostile)) {
+    assert.doesNotMatch(html, /href="[^"]*(javascript|data|vbscript):/i)
+    assert.doesNotMatch(html, /href="(\/\/|\/\\|http:evil)/)
+    assert.doesNotMatch(html, /href="mailto:javascript/)
   }
 })
 

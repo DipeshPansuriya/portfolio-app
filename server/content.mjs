@@ -69,6 +69,11 @@ const RESERVED_IDS = new Set(['hero', 'contact-card', 'contact-heading', 'main',
 
 const isStr = (v) => typeof v === 'string'
 const isArr = Array.isArray
+// The same patterns as `src/content/text.ts`, which the page applies before it writes a link (tests/links.test.mjs
+// checks they match): only the listed ASCII characters pass, so none of < > & " ' ( ) ` or a space is accepted.
+const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z0-9-]{2,}$/
+const OFF_SITE_LINK = /^(?:https?:\/\/|mailto:|tel:)[A-Za-z0-9._~:/?#\[\]@!$*+,;=%-]+$/
+const SITE_LINK = /^\/(?:[A-Za-z0-9._~?#\[\]@!$*+,;=%-][A-Za-z0-9._~:/?#\[\]@!$*+,;=%-]*)?$/
 
 /** Field-level validation. Returns a list of human-readable problems. */
 export function validateContent(data) {
@@ -94,7 +99,7 @@ export function validateContent(data) {
     for (const key of ['name', 'initials', 'role', 'tagline', 'location', 'timezone', 'email', 'availability']) {
       need(isStr(profile[key]) && profile[key].trim().length > 0, `profile.${key} must be a non-empty string`)
     }
-    need(isStr(profile.email) && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(profile.email), 'profile.email must look like an email')
+    need(isStr(profile.email) && EMAIL.test(profile.email), 'profile.email must look like an email, with only letters, digits and . _ % + - in it (ASCII)')
     need(isArr(profile.socials), 'profile.socials must be an array')
     if (isArr(profile.socials)) {
       profile.socials.forEach((s, i) => {
@@ -110,6 +115,12 @@ export function validateContent(data) {
           )
           // Browsers drop tabs and newlines and read `\` as `/`, so these leave the site.
           need(!/^\/[\t\r\n]*[/\\]/.test(s.href), `profile.socials[${i}].href must not start with //`)
+          // The page shows a link only if it passes the same pattern (src/content/text.ts), so refuse it here, not silently there.
+          const shaped = isStr(s.href) && /^(https?:\/\/|mailto:|tel:|\/)/.test(s.href) && !/^\/[\t\r\n]*[/\\]/.test(s.href)
+          need(
+            !shaped || (s.href.startsWith('/') ? SITE_LINK : OFF_SITE_LINK).test(s.href),
+            `profile.socials[${i}].href may only use letters, digits and . _ ~ : / ? # [ ] @ ! $ * + , ; = % - (no & or spaces)`,
+          )
         }
       })
     }

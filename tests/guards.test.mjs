@@ -184,6 +184,36 @@ test('links: protocol-relative addresses are refused', async () => {
   }
 })
 
+test('links: an address or link with a character the page would not show is refused with a clear message', async () => {
+  const s = await start()
+  const headers = await s.signedIn()
+  const content = (await s.call('/api/content')).data
+  const save = async (change) => {
+    const next = structuredClone(content)
+    change(next)
+    const res = await s.call('/api/content', { method: 'PUT', headers, body: { content: next } })
+    return [res.status, res.data?.errors ?? []]
+  }
+  const emailMessage = 'profile.email must look like an email, with only letters, digits and . _ % + - in it (ASCII)'
+  const hrefMessage = 'profile.socials[0].href may only use letters, digits and . _ ~ : / ? # [ ] @ ! $ * + , ; = % - (no & or spaces)'
+  for (const c of ['<', '>', '&', '"', "'", '`', ' ', '(', ')', '\\', 'é']) {
+    for (const email of [`a${c}b@example.com`, `a@exam${c}ple.com`]) {
+      const [status, errors] = await save((x) => (x.profile.email = email))
+      assert.equal(status, 422, JSON.stringify(email))
+      assert.deepEqual(errors, [emailMessage], JSON.stringify(email))
+    }
+  }
+  for (const href of ['https://x.example/?a=1&b=2', "https://x.example/it's", 'https://x.example/a b', 'https://x.example/a\\b', 'https://x.example/(a)', 'https://x.example/é', '/a<b', '/:a', 'mailto:a&b@example.com']) {
+    const [status, errors] = await save((x) => (x.profile.socials[0].href = href))
+    assert.equal(status, 422, href)
+    assert.deepEqual(errors, [hrefMessage], href)
+  }
+  for (const email of ['hello@example.com', 'a.b+c@sub.example.co.uk']) assert.equal((await save((x) => (x.profile.email = email)))[0], 200, email)
+  for (const href of ['https://www.linkedin.com/in/x?a=1', 'mailto:a@example.com', 'tel:+100', '/resume.pdf']) {
+    assert.equal((await save((x) => (x.profile.socials[0].href = href)))[0], 200, href)
+  }
+})
+
 test('.env.example: names every setting and leaves the database to the reader', () => {
   const text = readFileSync(join(source, '.env.example'), 'utf8')
   for (const name of ['DATABASE_URL', 'DSH_DB_FILE', 'PUBLIC_ORIGIN', 'TRUST_PROXY', 'CREDENTIALS_DIR', 'ADMIN_PASSWORD', 'TRUSTED_PROXY_IPS']) {

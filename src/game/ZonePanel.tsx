@@ -4,7 +4,7 @@ import { CloseIcon, ArrowUpRight, ArrowRight } from '../components/Icons'
 import type { Gate } from './track'
 import { GATE_HOLD_SECONDS } from './store'
 import { useIsTouch } from '../hooks/useMediaQuery'
-import { contactChapterId } from '../content/text'
+import { contactChapterId, mailtoHref } from '../content/text'
 
 type Props = {
   zone: Gate | null
@@ -151,7 +151,7 @@ export function ZonePanel({
 
           {chapter.id === contactChapterId(content.chapters) && (
             <a
-              href={`mailto:${content.profile.email}`}
+              href={mailtoHref(content.profile.email)}
               className="mt-4 flex items-center justify-between rounded-lg bg-ink px-3 py-2.5 text-[12px] font-medium text-bg"
             >
               {content.profile.email}
