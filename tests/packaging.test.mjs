@@ -109,7 +109,7 @@ test('ci.sh: the image is named <registry>/<owner>/portfolio-app:<version>-<shor
   delete env.APP_IMAGE
   const run = spawnSync('sh', [join(source, 'scripts/ci.sh'), '--image'], { encoding: 'utf8', env })
   assert.equal(run.status, 0, run.stderr)
-  const version = json('package.json').version.replaceAll('.', '\\.')
+  const version = json('package.json').version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   assert.match(run.stdout.trim(), new RegExp(`^ghcr\\.io/dipeshpansuriya/portfolio-app:${version}-([0-9a-f]{8}(-dirty)?|unknown)$`))
 })
 

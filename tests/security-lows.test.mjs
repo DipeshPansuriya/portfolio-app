@@ -231,7 +231,7 @@ test('csp: style-src has no unsafe-inline; the one noscript <style> is allowed b
   const s = await start({}, root)
   const csp = (await s.call('/api/health')).headers['content-security-policy']
   const hash = createHash('sha256').update(css).digest('base64')
-  assert.match(csp, new RegExp(`style-src 'self' 'sha256-${hash.replace(/[+/=]/g, '\\$&')}'(;|$)`))
+  assert.match(csp, new RegExp(`style-src 'self' 'sha256-${hash.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'(;|$)`))
   assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/)
 })
 
