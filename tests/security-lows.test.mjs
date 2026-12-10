@@ -6,7 +6,6 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { DatabaseSync } from 'node:sqlite'
 import { scryptSync, randomBytes } from 'node:crypto'
 import { start, scratch, source, PASSWORD, EMAIL } from './harness.mjs'
 
@@ -178,15 +177,13 @@ test('password change: 11 characters is refused with 422, a strong one works', a
   assert.equal(ok.status, 200, ok.raw.toString())
 })
 
-test('login: an existing short password (made under the old rule) still signs in', async (t) => {
+test('login: an existing short password (made under the old rule) still signs in', async () => {
   const s = await start()
-  if (s.database.DATABASE_URL) return t.skip('SQLite only: the test plants the hash directly')
   const salt = randomBytes(16)
   const key = scryptSync('Shortpass1', salt, 32, { N: 65536, r: 8, p: 2, maxmem: 128 * 1024 * 1024 })
   const hash = ['scrypt', 65536, 8, 2, salt.toString('base64url'), key.toString('base64url')].join('$')
-  const file = new DatabaseSync(s.database.DSH_DB_FILE)
-  file.prepare('UPDATE users SET password_hash = ?').run(hash)
-  file.close()
+  // Base64url text with `$` separators: safe in a plain quoted literal on both engines.
+  await s.sql(`UPDATE users SET password_hash = '${hash}'`)
   assert.equal((await s.login('Shortpass1')).status, 200)
 })
 
