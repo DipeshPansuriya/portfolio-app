@@ -66,8 +66,8 @@ grep -q "script: 'sh scripts/ci.sh --image'" Jenkinsfile || die 'the Jenkinsfile
 echo "ok: the image name $repo is defined in scripts/ci.sh only"
 
 # Clean-up removes named tags only.
-! grep -v '^ *#' scripts/ci.sh | grep -qE 'prune|docker (image rm|rmi) [^|]*(-f|--force)' ||
-  die 'ci.sh must never prune or force an image removal'
+! grep -hv '^ *#' scripts/ci.sh deploy/clean-images.sh | grep -qE 'prune|docker (image rm|rmi) [^|]*(-f|--force)' ||
+  die 'ci.sh and clean-images.sh must never prune or force an image removal'
 unlimited="$(grep -E 'docker run ' Jenkinsfile | grep -vE -e '--memory .*--cpus ' || true)"
 [ -z "$unlimited" ] || die "a Jenkins container without memory and CPU limits: $unlimited"
 echo 'ok: no prune, no forced removal; Jenkins containers are limited'
@@ -99,7 +99,12 @@ echo "$release" | grep -q "agent { label 'portfolio-deploy' }" &&
   [ "$(grep -n "stash name: 'release-files'" Jenkinsfile | cut -d: -f1)" -lt "$(grep -n "sh 'sh deploy/check-pipeline.sh'" Jenkinsfile | cut -d: -f1)" ] ||
   die 'the release part must run on portfolio-deploy from the stashed files, after approval'
 [ "$(grep -cE "agent \{" Jenkinsfile)" = 2 ] || die 'there must be exactly two agents'
-echo 'ok: gates run without the production socket; the deploy agent builds nothing'
+# The deploy agent holds the production socket: it never runs scripts/ci.sh (a 400-line file
+# of gates), only the small reviewed deploy/ files; ci.sh is stashed as text for IMAGE_REPO.
+! echo "$release" | grep -qE 'sh (\./)?scripts/' ||
+  die 'the deploy agent must not run anything from scripts/ (the socket agent runs deploy/ files only)'
+echo "$release" | grep -qF 'sh deploy/clean-images.sh' || die 'stage 11 must clean images with deploy/clean-images.sh'
+echo 'ok: gates run without the production socket; the deploy agent builds nothing and runs deploy/ files only'
 
 # The prepare stage must clean the workspace before checkout, so nothing from an
 # old build reaches the stash.

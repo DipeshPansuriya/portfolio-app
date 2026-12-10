@@ -43,3 +43,44 @@ export function createHashGate({ anonymous = 8, trusted = 4 } = {}) {
     return ticket
   }
 }
+
+/**
+ * Runs at most `max` tasks at once; the rest wait their turn in order. This is the
+ * memory cap on scrypt: each hash holds about 68 MB, and the container has 256 MB.
+ * It sits under `createHashGate` (which limits requests) and also covers the
+ * startup hash and the recovery script. `stats()` is for tests and diagnostics.
+ */
+export function createLimiter(max = 2) {
+  let running = 0
+  let peak = 0
+  const queue = []
+
+  function pump() {
+    while (running < max && queue.length) {
+      const job = queue.shift()
+      running++
+      peak = Math.max(peak, running)
+      job()
+    }
+  }
+
+  const limit = (task) =>
+    new Promise((resolve, reject) => {
+      // The place is given back before the caller hears the result, so `stats()` is exact by then.
+      const release = () => {
+        running--
+        pump()
+      }
+      queue.push(() => {
+        Promise.resolve()
+          .then(task)
+          .then(
+            (value) => (release(), resolve(value)),
+            (err) => (release(), reject(err)),
+          )
+      })
+      pump()
+    })
+  limit.stats = () => ({ running, queued: queue.length, peak })
+  return limit
+}

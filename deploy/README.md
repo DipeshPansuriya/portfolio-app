@@ -61,7 +61,7 @@ Jenkinsfile. Pull request checks run on GitHub-hosted runners (`.github/workflow
 
 **The image file is not trusted.** `docker load` sets whatever names a file carries, so stage 9 runs
 `load-release.sh`: it refuses the file unless it holds exactly `$APP_IMAGE` (a release tag of the repository in
-`scripts/ci.sh`) with the image ID that gate 8 ran and the Jenkins controller kept. It hands Docker a new archive
+`scripts/ci.sh`, read as text) with the image ID that gate 8 ran and the Jenkins controller kept. It hands Docker a new archive
 made of the checked files only, then compares the loaded ID again; on a difference the name is set back and the
 release stops.
 
@@ -377,7 +377,8 @@ Back: restore the old `.env`; the own database is as it was at step 3. If step 6
 
 `ghcr.io/dipeshpansuriya/portfolio-app:<package version>-<8-character commit>` (`sh scripts/ci.sh --image`).
 
-After gate 8 passes, `ci.sh` removes older local tags of this name only. It keeps the image just built, newer
+After gate 8 passes, `ci.sh` runs `deploy/clean-images.sh`, which removes older local tags of this name only.
+Stage 11 runs the same file on the deploy agent, so the socket agent never runs `scripts/ci.sh` (only `deploy/` files). It keeps the image just built, newer
 ones, any a container uses, those in `KEEP_IMAGES` (Jenkins passes the server's current and previous image) and
 one more older tag for a rollback (`IMAGE_KEEP_OLDER`). It never prunes, never forces, never touches another name
 or tags it did not write. In the pipeline (`CI_KEEP_REQUIRED=1`) it removes nothing without `KEEP_IMAGES`; stage 11 passes the list from the
@@ -509,9 +510,10 @@ alone can miss). Over the limit Traefik answers 429.
 | Bucket | Limit |
 |---|---|
 | per client address as Traefik sees it | 30 a minute, burst 15 |
-| all clients together | 3 a second, burst 30 |
 
-- Under heavy traffic the shared limit applies to everyone.
+- There is no bucket shared by all clients, on purpose: one shared bucket would let any stranger make every
+  sign-in answer 429 and lock the owner out. The app itself caps total hashing (`hash-gate.mjs`) and throttles
+  per address and per address and account (`throttle.mjs`).
 - With a CDN in front (`TRUST_PROXY=2`) all visitors share the CDN's address: add
   `...ratelimit.sourcecriterion.ipstrategy.depth: "1"` to `portfolio-auth-source` first.
 - **UNVERIFIED: no Traefik has read these labels.** After the first deploy: 40 quick

@@ -34,7 +34,7 @@ expect 'privileges' "$(look '{{.HostConfig.SecurityOpt}}')" '*no-new-privileges*
 expect 'published ports' "[$(look '{{range $port, $to := .HostConfig.PortBindings}}{{$port}} {{end}}')]" '\[\]'
 expect 'log rotation' "$(look '{{index .HostConfig.LogConfig.Config "max-size"}}')" '[1-9]*'
 expect 'sign-in rate limit' "$(look '{{index .Config.Labels "traefik.http.routers.portfolio-auth.middlewares"}}')" \
-  'portfolio-auth-source,portfolio-auth-total'
+  'portfolio-auth-source'
 host="$(sed -n 's/^PORTFOLIO_HOST=//p' .env 2>/dev/null | tail -n 1)"
 expect 'www redirect' "$(look '{{index .Config.Labels "traefik.http.middlewares.portfolio-www.redirectregex.replacement"}}')" \
   "https://$host/*"

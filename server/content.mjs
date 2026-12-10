@@ -229,11 +229,14 @@ const MAX_LENGTH = Object.fromEntries(
   }).flatMap(([max, paths]) => paths.split(/\s+/).map((path) => [path, Number(max)])),
 )
 
+/** Cap for a text field that has no entry above, so a new field is never unbounded. */
+const DEFAULT_MAX_LENGTH = 2000
+
 /** Text that is too long, or holds one half of a character pair (an emoji cut in two). */
 function textProblems(value, path = '') {
   if (isStr(value)) {
     if (!value.isWellFormed()) return [`${path} holds half a character, such as a cut emoji`]
-    const max = MAX_LENGTH[path.replace(/\[\d+\]/g, '[]')]
+    const max = MAX_LENGTH[path.replace(/\[\d+\]/g, '[]')] ?? DEFAULT_MAX_LENGTH
     return value.length > max ? [`${path} must be at most ${max} characters`] : []
   }
   if (isArr(value)) return value.flatMap((item, i) => textProblems(item, `${path}[${i}]`))

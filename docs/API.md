@@ -14,7 +14,7 @@ Small surface, one owner, no versioning: browser and server ship in one image.
 
 ## 3. Authentication
 
-- Session cookie `dp_session`: HttpOnly, SameSite=Strict, Secure in production, 8 hours.
+- Session cookie `__Host-dp_session` in production (`dp_session` on plain-http development): HttpOnly, SameSite=Strict, Secure, Path=/, no Domain, 8 hours.
 - Known-browser cookie `dp_device` (path `/api/auth`): gives a browser that signed in before its own sign-in tries.
   It grants no access.
 - Password change, save and restore need the header `X-CSRF-Token`. **Sign-out does not.**
@@ -34,7 +34,7 @@ Error body: `{ "error": string, "errors"?: string[], "retryAfter"?: number }`. A
 | 404 | unknown route, file or revision |
 | 405 | wrong method on a file |
 | 409 | the save's `baseRevision` is no longer live |
-| 413 | body over 512 kB |
+| 413 | body over 512 kB (16 kB for sign-in and password change) |
 | 415 | not `application/json` |
 | 422 | content or new password failed validation |
 | 429 | too many attempts at **sign-in or password change** (`retryAfter` and a `Retry-After` header) |
@@ -44,8 +44,9 @@ Error body: `{ "error": string, "errors"?: string[], "retryAfter"?: number }`. A
 Sign-in limits in a 15-minute window: 5 failed tries per address and email, 30 per address; under heavy failure from
 many sources, 2 per address. Password change: 5 per signed-in user. Exact rules: `server/throttle.mjs`.
 
-New passwords need at least 10 characters, a lower-case letter, an upper-case letter and a number, and must not start
-with a few obvious words.
+New passwords need at least 12 characters, a lower-case letter, an upper-case letter and a number, and must not start
+with a common password (also with 0/1/3/4/5/@/$ swapped for letters) or use fewer than 5 different characters. Sign-in does not
+apply this rule, so an older, shorter password keeps working until it is changed.
 
 ## 5. Endpoints
 

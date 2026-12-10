@@ -67,8 +67,10 @@ test('P1-2: many addresses and many emails switch every address to the strict bu
 
 test('P1-2: oversized email is refused and never stored; good logins do not use up the budget', async () => {
   const s = await start()
-  const big = await s.login('x', `${'a'.repeat(100_000)}@example.test`)
+  const big = await s.login('x', `${'a'.repeat(5_000)}@example.test`)
   assert.equal(big.status, 400)
+  // Beyond the 16 KB sign-in body cap the request is refused before it is parsed.
+  assert.equal((await s.login('x', `${'a'.repeat(100_000)}@example.test`)).status, 413)
   assert.equal((await s.sql('SELECT COUNT(*) AS n FROM audit_log WHERE LENGTH(actor) > 254'))[0].n, 0)
   for (let i = 0; i < 40; i++) assert.equal((await s.login()).status, 200)
 })

@@ -74,7 +74,12 @@ need SA-03 server/static.mjs 'file.startsWith(dist + sep)' "a resolved file must
 
 # ── SA-04 request body limits ────────────────────────────────────────────────
 section "SA-04  Request body handling"
-need SA-04 server/index.mjs 'size > MAX_BODY' "request bodies are bounded"
+# Every body read goes through readJson(): it must stop at its limit, the default limit must be the
+# general cap (so a call without an explicit cap is still bounded), and nothing else may read the stream.
+need SA-04 server/index.mjs 'async function readJson(req, limit = MAX_BODY)' "a body read without an explicit cap falls back to MAX_BODY"
+need SA-04 server/index.mjs 'if (size > limit)' "the body reader stops at its limit"
+reads="$(grep -cE 'of req\)|req\.on\(.data.|req\.read\(|\.pipe\(' server/index.mjs)"
+if [ "$reads" = "1" ]; then ok SA-04 "request bodies are read in one place only"; else bad SA-04 "server/index.mjs reads the request stream $reads times: every body must go through readJson"; fi
 
 # ── SA-05 write endpoint surface ─────────────────────────────────────────────
 section "SA-05  Endpoint surface"

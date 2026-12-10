@@ -1,4 +1,4 @@
-// Portfolio pipeline (ADR 0004). NOT ACTIVE: the repository has no remote and there is no Jenkins job.
+// Portfolio pipeline (ADR 0004). NOT VERIFIED on a Jenkins server.
 // Stages 1-8 are the scripts/ci.sh gates, same names (check: sh deploy/check-pipeline.sh).
 // Stages 9-11 run only on main, with RELEASE ticked and a person's approval.
 // Two agents (gate finding 1: the production Docker socket is root on the server):
@@ -8,7 +8,9 @@
 //                     pulled.
 //   portfolio-deploy  stages 9-11, after a person's approval. Holds the production socket; checks
 //                     nothing out and builds nothing: it takes the image and deploy files stashed
-//                     by this run. Docker, the credential ghcr-creds (GitHub user and a token that
+//                     by this run, and runs files from deploy/ only, never scripts/ci.sh (its image clean-up
+//                     is deploy/clean-images.sh; ci.sh is stashed so load-release.sh can read IMAGE_REPO as text).
+//                     Docker, the credential ghcr-creds (GitHub user and a token that
 //                     may write packages), DEPLOY_CLI_IMAGE (docker:cli as name@sha256:...) and
 //                     DEPLOY_USER (uid:gid, not root: owns /docker/portfolio, in the socket's group).
 //   The controller    DEPLOY_APPROVER, a global environment variable: the user IDs (comma
@@ -198,7 +200,7 @@ pipeline {
                                     KEEP_IMAGES="$(echo "$state" | sed -n 's/^APP_IMAGE=//p')"
                                     [ -n "$KEEP_IMAGES" ] || { echo 'no release recorded: no image is removed' >&2; exit 1; }
                                     export KEEP_IMAGES
-                                    sh scripts/ci.sh --clean-images
+                                    sh deploy/clean-images.sh
                                 '''
                             }
                         }
