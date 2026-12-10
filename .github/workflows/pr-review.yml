@@ -38,7 +38,6 @@ jobs:
 
       - name: Collect findings
         id: collect
-        continue-on-error: true
         run: |
           set +e
           {
