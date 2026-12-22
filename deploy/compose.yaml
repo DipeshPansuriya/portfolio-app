@@ -30,7 +30,7 @@ x-hardened: &hardened
 # The database services and its jobs use this one pinned image.
 x-postgres: &postgres
   <<: *hardened
-  image: postgres:17.12-alpine3.24@sha256:077a1443ef005d4b796aff69027438245e61d5eebc7901c1dd8cbad43b88438f
+  image: postgres:17.12-alpine3.25@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
   user: "70:70"
   networks: [portfolio-data]
 

@@ -24,7 +24,7 @@ cd "$(dirname "$0")/.."
 # The one place the app image is named (a server records what it runs in release.env).
 IMAGE_REPO=ghcr.io/dipeshpansuriya/portfolio-app
 SOURCE_REPO=https://github.com/DipeshPansuriya/portfolio-app
-PG_IMAGE=postgres:17.12-alpine3.24@sha256:077a1443ef005d4b796aff69027438245e61d5eebc7901c1dd8cbad43b88438f
+PG_IMAGE=postgres:17.12-alpine3.25@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
 TRIVY_IMAGE=aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
 GITLEAKS_IMAGE=zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
 TRIVY_DB=ghcr.io/aquasecurity/trivy-db:2

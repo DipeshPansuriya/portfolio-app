@@ -13,6 +13,8 @@ history is summarised here.
 - Dev dependency `cross-spawn` 7.0.6 to 7.1.2 (lockfile only; clears three audit advisories; never in the runtime image).
 - The image build now runs `apk upgrade`, so it is not reproducible from the base digest alone; the offline build skips it.
 - PostgreSQL pin `17.11-alpine` to `17.12-alpine3.24`. As last recorded (2026-11-26 deploy report), the server keeps the old digest until the next approved deploy.
+- PostgreSQL pin to `17.12-alpine3.25` (2026-12-22): clears krb5 and one BusyBox finding. No accepted id added, no date
+  moved. Gate 7 still fails on findings with no fixed official image yet (BusyBox, gosu).
 - Accepted findings: three entries for CVE-2026-140044 (BusyBox httpd applet, not started), same expiry 2026-12-27;
   49 entries (47 ids) in all. Review is due by 2026-12-26.
 - Test count: 168 of 168 on SQLite in the published copy (16 files).

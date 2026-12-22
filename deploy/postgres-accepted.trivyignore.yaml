@@ -2,7 +2,7 @@
 # Gate 7 of scripts/ci.sh uses this file for that one scan; the app image is scanned with no ignore file.
 # Review by 2026-12-26. From 2026-12-27 00:00 UTC the entries no longer apply and gate 7 fails.
 # Do not move a date or add an entry without the maintainer's decision.
-# image: postgres@sha256:077a1443ef005d4b796aff69027438245e61d5eebc7901c1dd8cbad43b88438f
+# image: postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
 vulnerabilities:
   - id: CVE-2025-61726
     paths: ["usr/local/bin/gosu"]
