@@ -621,6 +621,11 @@ in the official image) were added with the same expiry 2026-12-27: 49 entries, 4
 and applies by id and package version. Review before 2026-12-26; remove those entries when a digest with r32 is pinned.
 The server keeps its old digest until a later approved deploy; the new digest is a new image pull there.
 
+Pin change, 2026-12-22: `17.12-alpine3.24` to `17.12-alpine3.25` (sha256:84962f84...), same PostgreSQL 17.12. It clears
+the krb5 findings and CVE-2026-38754. No id added and no date moved; the list header names the new digest. Entries for
+the old krb5 and BusyBox package versions no longer match anything. Gate 7 still fails: BusyBox CVE-2026-124747 (fixed
+in 1.38.0-r12) and gosu's Go standard library (fixed in Go 1.26.12) are not yet in any official image.
+
 ## Before the first deploy (each outward step needs the owner's yes)
 
 1. VPS read-only check: memory, disk, Docker and Compose versions, Traefik mode and network, **a shared

@@ -165,7 +165,7 @@ privately: [SECURITY.md](SECURITY.md).
 - **Live, with gaps.** Checked on the live site on 2026-11-26: pages, certificates, redirects, security headers and the
   sign-in rate limit. UNVERIFIED: the nightly dump run, a Hostinger weekly backup, a copy of the dumps off the server
   disk, behaviour after a server reboot. As last recorded (2026-11-26 deploy report), the server runs the PostgreSQL image digest pinned before 2026-12-09; the new pin
-  (17.12-alpine3.24) reaches it with the next approved deploy.
+  (17.12-alpine3.25) reaches it with the next approved deploy.
 - **Browsers:** checks ran in Chrome only. Safari and Firefox are UNVERIFIED. Real phones, screen readers and foldable
   screens are not tested.
 - **QA defects D1-D10** from the last independent QA pass (2026-11-26; narrow-screen contact card, nav links on narrow

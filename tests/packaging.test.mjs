@@ -95,7 +95,7 @@ test('ci.sh: gates 1-5 in order, with a pinned, limited, throwaway PostgreSQL', 
   const at = order.map((step) => text.search(new RegExp(`^(?!#).*${step.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'm')))
   assert.ok(at.every((n, i) => n >= 0 && (i === 0 || n > at[i - 1])), JSON.stringify(at))
   assert.match(text, /^set -eu$/m)
-  assert.match(text, /postgres:17\.12-alpine3\.24@sha256:077a1443ef005d4b796aff69027438245e61d5eebc7901c1dd8cbad43b88438f/)
+  assert.match(text, /postgres:17\.12-alpine3\.25@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325/)
   for (const flag of ['--pull never', '--memory', '--cpus', '--tmpfs /var/lib/postgresql/data', '-p 127.0.0.1::5432', 'docker rm -f', 'trap cleanup EXIT']) {
     assert.ok(text.includes(flag), flag)
   }
