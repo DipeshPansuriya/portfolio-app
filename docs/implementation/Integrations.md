@@ -28,10 +28,9 @@ deploy tools, plus outbound links.
 
 ### Container images
 
-All images are pinned by digest. Gate 4 and gate 7 never pull: pull the pinned images first. The database image
-carries scanner findings that the owner accepted for a limited time
-(`deploy/postgres-accepted.trivyignore.yaml`, [ADR 0005](../adr/0005-database-storage-and-backups.md)). The image
-scan fails once that acceptance expires.
+All images are pinned by digest. Gate 4 and gate 7 never pull a base: pull the pinned images first. Gates 4, 7 and 8
+build the database image from `deploy/postgres` (the build needs Alpine's repository unless cached), and gate 7 scans
+it with no accept list.
 
 ### Registry and deploy credentials
 

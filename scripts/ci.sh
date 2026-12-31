@@ -30,8 +30,8 @@ GITLEAKS_IMAGE=zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a
 TRIVY_DB=ghcr.io/aquasecurity/trivy-db:2
 # Size budget of the app image's unpacked files; Node itself is most of it.
 IMAGE_MAX_BYTES=200000000
-# Accepted findings of PG_IMAGE only, with their review date. Never given to the app scan.
-PG_ACCEPTED=deploy/postgres-accepted.trivyignore.yaml
+# Built here from PG_IMAGE (deploy/postgres/Dockerfile): what the database gates run and scan.
+PG_LOCAL=portfolio-postgres:ci
 
 offline="${CI_OFFLINE:-0}"
 if [ "$offline" = 1 ]; then
@@ -62,6 +62,11 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
+
+pg_build() {
+  if [ "$offline" = 1 ]; then set -- --network none; else set --; fi
+  docker build "$@" --build-arg "PG_BASE=$PG_IMAGE" -t "$PG_LOCAL" deploy/postgres
+}
 
 scratch() { [ -n "$workdir" ] || workdir="$(mktemp -d "${TMPDIR:-/tmp}/portfolio-ci.XXXXXX")"; }
 random_hex() { node -p "require('node:crypto').randomBytes(24).toString('hex')"; }
@@ -115,18 +120,19 @@ gate3() {
 }
 
 gate4() {
+  pg_build
   POSTGRES_PASSWORD="$(random_hex)"
   export POSTGRES_PASSWORD
   pg="portfolio-ci-pg-$$"
   containers="$containers $pg"
   # Data lives in memory (no volume, nothing from the host); the port is random and local only.
   # The password is passed by name, so it never appears in the process list.
-  # User 70, as on the server: the image's entrypoint then never runs gosu.
+  # User 70, as on the server: the image has no gosu, so it cannot start as root.
   docker run -d --name "$pg" --pull never --user 70:70 \
     --memory 1g --memory-reservation 256m --cpus 1 --cpu-shares 256 --pids-limit 300 \
     --tmpfs /var/lib/postgresql/data:size=768m,uid=70,gid=70,mode=0700 \
     -p 127.0.0.1::5432 -e POSTGRES_PASSWORD \
-    "$PG_IMAGE" -c max_connections=200 -c fsync=off -c max_wal_size=128MB >/dev/null
+    "$PG_LOCAL" -c max_connections=200 -c fsync=off -c max_wal_size=128MB >/dev/null
   wait_for_postgres "$pg"
   port="$(docker port "$pg" 5432/tcp | head -n 1 | sed 's/.*://')"
   (export TEST_DATABASE_URL="postgres://postgres:$POSTGRES_PASSWORD@127.0.0.1:$port/postgres"; run_tests)
@@ -226,18 +232,17 @@ gate7() {
   echo '[ci] Trivy: vulnerabilities, fail on HIGH or CRITICAL'
   trivy_scan "$workdir/image" --scanners vuln --severity HIGH,CRITICAL
 
-  # A folder of its own, so the accept list is never in the app scan's container.
+  pg_build
   mkdir "$workdir/pg"
-  docker save -o "$workdir/pg/image.tar" "$PG_IMAGE"
-  cp "$PG_ACCEPTED" "$workdir/pg/accepted.trivyignore.yaml"
-  echo "[ci] Trivy: vulnerabilities of the PostgreSQL image, skipping only $PG_ACCEPTED"
-  echo '[ci] a failure here is a new finding, or the acceptance has expired (review date 2026-12-26)'
-  trivy_scan "$workdir/pg" --scanners vuln --severity HIGH,CRITICAL --ignorefile /scan/accepted.trivyignore.yaml
+  docker save -o "$workdir/pg/image.tar" "$PG_LOCAL"
+  echo '[ci] Trivy: vulnerabilities of the PostgreSQL image, fail on HIGH or CRITICAL'
+  trivy_scan "$workdir/pg" --scanners vuln --severity HIGH,CRITICAL
   cleanup
 }
 
 gate8() {
   scratch
+  pg_build
   net="portfolio-ci-net-$$"
   pg="portfolio-ci-db-$$"
   app="portfolio-ci-app-$$"
@@ -268,7 +273,7 @@ gate8() {
   containers="$containers $pg"
   docker run -d --name "$pg" --pull never --network "$net" --user 70:70 --pids-limit 100 \
     --memory 256m --memory-reservation 64m --cpus 0.5 --cpu-shares 256 \
-    --tmpfs /var/lib/postgresql/data:size=192m,uid=70,gid=70,mode=0700 -e POSTGRES_PASSWORD "$PG_IMAGE" >/dev/null
+    --tmpfs /var/lib/postgresql/data:size=192m,uid=70,gid=70,mode=0700 -e POSTGRES_PASSWORD "$PG_LOCAL" >/dev/null
   wait_for_postgres "$pg"
   # First in the list: the app goes before its database and network.
   containers="$app $containers"

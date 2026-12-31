@@ -22,23 +22,15 @@ ci_pg="$(sed -n 's/^PG_IMAGE=//p' scripts/ci.sh)"
   die 'the PostgreSQL image differs between deploy/compose.yaml and scripts/ci.sh'
 echo 'ok: one PostgreSQL image in compose.yaml and ci.sh'
 
-# The accepted findings cover the PostgreSQL image only.
-accepted=deploy/postgres-accepted.trivyignore.yaml
-[ -f "$accepted" ] || die "no $accepted"
-[ ! -e .trivyignore ] && [ ! -e .trivyignore.yaml ] ||
-  die 'a .trivyignore in the repository root: an accept list must never reach the app scan'
-[ "$(grep -v '^ *#' scripts/ci.sh | grep -c -- '--ignorefile')" = 1 ] &&
-  grep -q 'trivy_scan "$workdir/pg" .*--ignorefile /scan/' scripts/ci.sh ||
-  die 'ci.sh must use an ignore file exactly once, for the PostgreSQL scan'
-[ "$(sed -n 's/^# image: //p' "$accepted")" = "postgres@${server_pg#*@}" ] ||
-  die 'the accept list was made for another PostgreSQL digest: the owner has to accept again'
-count() { grep -cE "$1" "$accepted" || true; }
-ids="$(sed -n 's/^  - id: //p' "$accepted" | sort -u | wc -l | tr -d ' ')"
-[ "$ids" = 47 ] && [ "$(count '^  - id: CVE-[0-9]+-[0-9]+$')" = 49 ] &&
-  [ "$(count '^    expired_at: 2026-12-27$')" = 49 ] &&
-  [ "$(count '^    purls: \["pkg:[^"@]+@[^"]+"\]$')" = 49 ] ||
-  die 'the accept list must hold the 49 accepted entries (47 ids), each with its package version and the expiry date'
-echo 'ok: 49 accepted PostgreSQL entries (47 ids), one image, one expiry date, no effect on the app scan'
+# The database image built from that pin: no gosu, scanned with no accept list.
+pgfile=deploy/postgres/Dockerfile
+grep -qx 'ARG PG_BASE' "$pgfile" && grep -qx 'FROM ${PG_BASE}' "$pgfile" ||
+  die "$pgfile must take its base from scripts/ci.sh (PG_IMAGE)"
+grep -q 'rm /usr/local/bin/gosu$' "$pgfile" && grep -qx 'USER 70:70' "$pgfile" ||
+  die "$pgfile must remove gosu and run as user 70:70"
+! grep -v '^ *#' scripts/ci.sh | grep -q -- '--ignorefile' && [ -z "$(find . -name '*.trivyignore*' -not -path './node_modules/*')" ] ||
+  die 'no vulnerability accept list: the scans take every finding'
+echo 'ok: the database image drops gosu; no accept list'
 
 # Nightly dump on, nothing deleted automatically.
 job="$(sed -n '/^  pg-backup:$/,/^  pg-restore-test:$/p' deploy/compose.yaml)"
@@ -76,7 +68,7 @@ loose="$(grep -hE '(^|[ ;&])npm ci( |$)' scripts/ci.sh Dockerfile | grep -vE '^ 
 [ -z "$loose" ] || die "npm ci without --ignore-scripts: $loose"
 echo 'ok: no install runs package scripts'
 
-root_pg="$(sed -e :a -e '/\\$/{N;s/\\\n//;ba' -e '}' scripts/ci.sh | grep 'docker run .*"\$PG_IMAGE"' | grep -v -- '--user 70:70' || true)"
+root_pg="$(sed -e :a -e '/\\$/{N;s/\\\n//;ba' -e '}' scripts/ci.sh | grep 'docker run .*"\$PG_LOCAL"' | grep -v -- '--user 70:70' || true)"
 [ -z "$root_pg" ] || die 'a CI PostgreSQL container does not run as user 70:70'
 echo 'ok: CI PostgreSQL runs as user 70:70'
 

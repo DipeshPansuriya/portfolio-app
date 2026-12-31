@@ -35,7 +35,7 @@ DESCRIPTION = "Interactive portfolio: 3D drive circuit, reading mode and a conte
 TOPICS = ["portfolio", "react", "typescript", "threejs", "vite", "nodejs", "postgresql"]
 
 # Job names in .github/workflows/. "Image build and scan" is left out until it has
-# passed on GitHub; it also fails on purpose once the PostgreSQL accept list expires.
+# passed on GitHub; it may fail on a new scanner finding.
 REQUIRED_CHECKS = [
     "Secret scan",
     "Security audit",

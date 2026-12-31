@@ -38,7 +38,7 @@ pull requests. See [Testing, QA and debugging](implementation/Testing-QA-Debuggi
 | Documentation links | broken relative links in `docs/`, `deploy/` and root documents | wrong content |
 | Tests (SQLite and PostgreSQL) | behaviour of the server, content, sign-in limits, the page, the game and the repository rules | browsers, real devices, live server |
 | Build and bundle budget | first-load JavaScript above 160 kB (gzip), CSS above 15 kB, three.js in the first load | visual problems |
-| Image build and scan | image build errors, secrets in the image, HIGH or CRITICAL vulnerabilities in the app image, new findings in the database image | findings the owner has accepted (listed in `deploy/postgres-accepted.trivyignore.yaml`) |
+| Image build and scan | image build errors, secrets in the image, HIGH or CRITICAL vulnerabilities in the app image or in the database image built from `deploy/postgres` | the image the server still runs until `deploy/compose.yaml` pins ours (`deploy/README.md`) |
 | Read-only run check (gate 8) | the image starts hardened, read-only, not as root; the probe and password reset work | the stack behind a proxy |
 | Automated review | a typecheck, secret, link and syntax summary with the changed files | correctness: it never approves or blocks by itself |
 | CodeQL | code-scanning findings in JavaScript, TypeScript and Python (GitHub managed) | triage is manual; see section 6 |
