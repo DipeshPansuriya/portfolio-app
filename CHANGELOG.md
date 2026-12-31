@@ -15,6 +15,8 @@ history is summarised here.
 - PostgreSQL pin `17.11-alpine` to `17.12-alpine3.24`. As last recorded (2026-11-26 deploy report), the server keeps the old digest until the next approved deploy.
 - PostgreSQL pin to `17.12-alpine3.25` (2026-12-22): clears krb5 and one BusyBox finding. No accepted id added, no date
   moved. Gate 7 still fails on findings with no fixed official image yet (BusyBox, gosu).
+- Database image built from `deploy/postgres`: BusyBox updated, gosu removed, accept list deleted. `compose.yaml`
+  is unchanged until the published digest is pinned.
 - Accepted findings: three entries for CVE-2026-140044 (BusyBox httpd applet, not started), same expiry 2026-12-27;
   49 entries (47 ids) in all. Review is due by 2026-12-26.
 - Test count: 168 of 168 on SQLite in the published copy (16 files).

@@ -195,7 +195,7 @@ build memory; its own use is not measured. Go limit: 1.5 GiB available.
 | `env.example` | variable names |
 | `bootstrap-env.sh` | writes the server `.env` once, random secrets, mode 600 |
 | `postgres-init/10-app-role.sh` | database `portfolio` owned by `portfolio_owner` (cannot sign in), roles `portfolio_app` and `portfolio_backup` (read only), with checks; first start, safe to rerun |
-| `postgres-accepted.trivyignore.yaml` | the accepted findings of the PostgreSQL image, with expiry date (below) |
+| `postgres/Dockerfile` | our database image: the pinned official one, BusyBox updated, gosu removed; no accept list (below) |
 | `backup/backup.sh`, `backup/check.sh`, `backup/restore-test.sh` | dump, dump health, restore check |
 | `../scripts/publish-image.sh` | publish workflow: checks the saved image, pushes it once, records the digest |
 | `load-release.sh` | pipeline stage 9: checks the image archive, then loads it (deploy agent; not copied to the server folder) |
@@ -626,13 +626,29 @@ the krb5 findings and CVE-2026-38754. No id added and no date moved; the list he
 the old krb5 and BusyBox package versions no longer match anything. Gate 7 still fails: BusyBox CVE-2026-124747 (fixed
 in 1.38.0-r12) and gosu's Go standard library (fixed in Go 1.26.12) are not yet in any official image.
 
+## Our database image (2027-01)
+
+The official image carries gosu, built with an old Go, and an old BusyBox. `postgres/Dockerfile` updates BusyBox
+from Alpine's repository and removes gosu (only used when the container starts as root; every service here runs as
+user 70). The accept list is gone. Same base digest, PostgreSQL 17.12, same user and data files.
+
+**Not on any server yet:** `compose.yaml` still names the official image, so the scan covers our image, not the
+running one. To move it:
+
+1. Run "Publish image" on main. It also pushes `<repository>:pg-17.12-<commit>` and prints its digest.
+2. A pull request puts that name and digest into `compose.yaml`. It must also update what reads the `postgres:` line
+   (`check-pipeline.sh`, `rehearse.sh`, `rehearse-shared.sh`, the commands above).
+3. The next deploy recreates the `postgres` container with it (dump first, as always). `deploy.sh --rollback` does
+   not change the database image: to go back, restore the old `image:` line in the server's `compose.yaml` and run
+   `deploy.sh` again with the running app image. The volume stays as it is.
+
 ## Before the first deploy (each outward step needs the owner's yes)
 
 1. VPS read-only check: memory, disk, Docker and Compose versions, Traefik mode and network, **a shared
    PostgreSQL** (version, network, host name), a shared volume, backup setting. Host-network Traefik means the
    `web` network and labels in `compose.yaml` must change.
 2. **Go-live item:** scan every architecture of the pinned digest that will run, and look for a newer official
-   digest (both need a pull). Review the accepted findings (above) before go-live.
+   digest (both need a pull). The database image is scanned with no accept list.
 3. Clear the go-live blockers (above).
 4. The "Jenkins server settings" above: two agents, then the job and the `ghcr-creds` credential.
 5. Stage 4 publishes the test database on the loopback of the build agent's Docker host. An agent that runs

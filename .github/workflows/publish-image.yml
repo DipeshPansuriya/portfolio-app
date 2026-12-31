@@ -24,6 +24,7 @@ jobs:
       image: ${{ steps.save.outputs.image }}
       image-id: ${{ steps.save.outputs.image-id }}
       archive-sha256: ${{ steps.save.outputs.archive-sha256 }}
+      pg-image-id: ${{ steps.save.outputs.pg-image-id }}
     steps:
       - name: Only main
         run: |
@@ -57,6 +58,9 @@ jobs:
           id="$(cat "$RUNNER_TEMP/release-image.id")"
           test "$(docker image inspect -f '{{.Id}}' "$image")" = "$id"
           docker save -o release-image.tar "$image"
+          pg="$(sed -n 's/^PG_LOCAL=//p' scripts/ci.sh)"
+          docker save -o postgres-image.tar "$pg"
+          echo "pg-image-id=$(docker image inspect -f '{{.Id}}' "$pg")" >>"$GITHUB_OUTPUT"
           sum="$(sha256sum release-image.tar | cut -d ' ' -f 1)"
           {
             echo "image=$image"
@@ -67,7 +71,9 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: release-image
-          path: release-image.tar
+          path: |
+            release-image.tar
+            postgres-image.tar
           if-no-files-found: error
           retention-days: 1
 
@@ -98,6 +104,13 @@ jobs:
           GHCR_TOKEN: ${{ github.token }}
           DIGEST_FILE: image-digest.txt
         run: sh scripts/publish-image.sh release-image.tar
+
+      - name: Push the checked database image
+        env:
+          PG_IMAGE_ID: ${{ needs.build.outputs.pg-image-id }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ github.token }}
+        run: sh scripts/publish-postgres.sh postgres-image.tar
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:

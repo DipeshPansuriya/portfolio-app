@@ -99,7 +99,7 @@ test('ci.sh: gates 1-5 in order, with a pinned, limited, throwaway PostgreSQL', 
   for (const flag of ['--pull never', '--memory', '--cpus', '--tmpfs /var/lib/postgresql/data', '-p 127.0.0.1::5432', 'docker rm -f', 'trap cleanup EXIT']) {
     assert.ok(text.includes(flag), flag)
   }
-  const run = text.match(/docker run [\s\S]*?"\$PG_IMAGE"/)[0]
+  const run = text.match(/docker run [\s\S]*?"\$PG_LOCAL"/)[0]
   assert.doesNotMatch(run, /\s(-v|--volume|--mount)\b/, 'nothing from the host is mounted')
   assert.doesNotMatch(text, /POSTGRES_PASSWORD=[^"$\s]/, 'no fixed password')
 })

@@ -106,3 +106,10 @@ These replace the matching lines under "Database setup" above.
   the server's owner accepts them.
 - An existing shared volume can be used (`deploy/compose.shared-volume.yaml`, `DATA_VOLUME`); all files stay in
   `portfolio/` and the volume root is not changed. Without one, `portfolio-data` stays the one volume.
+
+## Update 2027-01: own database image, no accept list
+
+The accept list expired on 2026-12-27 and was not extended. `deploy/postgres/Dockerfile` builds on the same pinned
+digest, updates BusyBox and removes gosu; the gates scan it with no ignore file. The accept-list text above is
+history. The server changes only when `deploy/compose.yaml` pins the published digest (`deploy/README.md`).
+
