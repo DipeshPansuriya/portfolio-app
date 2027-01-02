@@ -14,8 +14,8 @@ Node.js 22.18 or newer, npm, git, Python 3; Docker for the image gates. [Setup](
 
 ## Phase 1: AI environment setup
 
-The app has no AI features. Prompts and ground rules for AI assistants: [AI prompts](AI-PROMPTS.md),
-[contributor and agent guide](AGENTS.md).
+The app has no AI features. Prompts and ground rules for AI assistants: [AI prompts](AI-PROMPTS.md).
+Ground rules for contributors: [Contributing](../CONTRIBUTING.md).
 
 ## Phase 2: project description
 
@@ -134,8 +134,7 @@ service level targets yet.
 
 ## Phase 15: tests and security
 
-[Testing](implementation/Testing-QA-Debugging.md), [Authentication and security](implementation/Authentication-Security.md),
-[Push policy](PUSH-POLICY.md).
+[Testing](implementation/Testing-QA-Debugging.md), [Authentication and security](implementation/Authentication-Security.md).
 
 ## Phase 16: rate limiting
 

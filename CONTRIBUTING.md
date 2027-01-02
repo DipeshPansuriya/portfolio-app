@@ -37,8 +37,8 @@ sh deploy/check-scripts.sh              # no Docker needed
 
 | Rule | Detail |
 |---|---|
-| Pull requests into `main` | enforced by a repository ruleset once it is applied ([GitHub policy](docs/GITHUB-POLICY.md)) |
-| No credentials | checked at commit, push and CI ([push policy](docs/PUSH-POLICY.md)) |
+| Pull requests into `main` | enforced by a repository ruleset |
+| No credentials | checked at commit, push and CI |
 | Commit prefixes | `feat:`, `fix:`, `docs:`, `ci:`, `security:`, `deps:`, `test:`, `refactor:` |
 | Squash merge | history on `main` stays linear |
 | Docs ship with code | a behaviour change updates the affected document in the same pull request |
@@ -82,6 +82,6 @@ Do not open a public issue. See [SECURITY.md](SECURITY.md).
 | [Database](docs/DATABASE.md) | tables, content document, backups |
 | [API](docs/API.md) | endpoints |
 | [Testing, QA and debugging](docs/implementation/Testing-QA-Debugging.md) | tests and known gaps |
-| [Contributor and agent guide](docs/AGENTS.md) | rules for people and AI coding assistants |
+| [Contributing guide](CONTRIBUTING.md) | rules for people and AI coding assistants |
 
 Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).

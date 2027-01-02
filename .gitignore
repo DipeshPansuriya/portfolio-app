@@ -87,3 +87,15 @@ docs/diagrams/*.finalize*.json
 docs/diagrams/*.browser-check.json
 docs/diagrams/*.deliver*.json
 docs/diagrams/*.delivery*.json
+
+# AI agent and session files: never commit
+.claude/
+**/.claude/
+.agents/
+.codex/
+.cursor/
+CLAUDE.md
+AGENTS.md
+.github/copilot-instructions.md
+.aider*
+.windsurf*
