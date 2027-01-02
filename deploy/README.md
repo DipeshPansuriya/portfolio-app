@@ -105,7 +105,7 @@ and see one good release of it there. Only then set executors to `0` and remove 
 | Job | one "Pipeline script from SCM" job, branch `*/main`; no multibranch or organisation job, no pull request or fork discovery, no trigger for other refs |
 | Other jobs | none may use the label `portfolio-deploy` (Jenkins does not enforce this by itself) |
 | Access | only the owner may configure, build and approve; no anonymous access |
-| GitHub | `main` protected: pull requests only, no force push, no auto-merge; a person reads and merges each one (see [GitHub policy](../docs/GITHUB-POLICY.md)) |
+| GitHub | `main` protected: pull requests only, no force push, no auto-merge; a person reads and merges each one |
 
 `DEPLOY_USER` is not root, but access to the socket still equals root on the host.
 

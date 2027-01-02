@@ -10,7 +10,7 @@ reading mode with the same content, and an `/admin` editor that publishes change
 | Item | State | Evidence |
 |---|---|---|
 | Application (reading mode, drive, editor, API, content storage) | **live** at https://dipeshpansuriya.tech since 2026-11-26; tested on SQLite (PostgreSQL: earlier private tree, see Tests) | [Test results](docs/implementation/Testing-QA-Debugging.md#3-recorded-results-2026-11-26) |
-| GitHub checks on pull requests and `main` (security, quality, automated review, CodeQL, Dependabot) | **done**: green on 2026-11-26; the image-scan check was red on pull requests from 2026-11-30 and the audit check by 2026-12-09 (cause in `main`, not in the pull requests) and were addressed in pull request 7 on 2026-12-09 (CI result after the merge not re-read: UNVERIFIED) | [CI and PR checks](docs/CI-AND-PR-CHECKS.md) |
+| GitHub checks on pull requests and `main` (security, quality, automated review, CodeQL, Dependabot) | **done**: green on 2026-11-26; the image-scan check was red on pull requests from 2026-11-30 and the audit check by 2026-12-09 (cause in `main`, not in the pull requests) and were addressed in pull request 7 on 2026-12-09 (CI result after the merge not re-read: UNVERIFIED) | |
 | GitHub settings (rules for `main`, secret scanning, push protection, Dependabot, CodeQL) | **done**, auto-merge off on purpose |
 | Jenkins pipeline (main only) | written; **not active**, no job exists |
 | Container image pushed to the registry | **done**: release image `1.0.0-ec5b9021` (built from commit `ec5b902` by the manual publish workflow), deployed by digest | [deploy guide](deploy/README.md#release-image-from-github-actions-nothing-is-built-on-the-server) |
@@ -113,8 +113,7 @@ TEST_DATABASE_URL=postgres://... npm test       # PostgreSQL (gate 4), a disposa
 ```
 
 The tests live in `tests/`, 16 files in the published copy, and the test helper `tests/harness.mjs` is not a test. What each file covers,
-and what is not covered:
-[CI and PR checks, section 4](docs/CI-AND-PR-CHECKS.md#4-test-files-and-what-they-cover).
+and what is not covered: the test files under `tests/` and [Testing, QA and debugging](docs/implementation/Testing-QA-Debugging.md).
 
 | Run | SQLite | PostgreSQL | Skipped or todo | Date |
 |---|---|---|---|---|
