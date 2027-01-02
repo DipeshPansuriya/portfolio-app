@@ -21,4 +21,4 @@ this repository.
 
 ## Related
 
-[Integrations](Integrations.md), [contributor and agent guide](../AGENTS.md)
+[Integrations](Integrations.md), [Contributing guide](../../CONTRIBUTING.md)

@@ -3,7 +3,7 @@
 **Date:** 2026-11-26  **Status:** Current
 
 Prompts for studying this repository with an AI coding assistant. The app itself has **no AI features**: no model
-calls, embeddings or vector search at run time. Rules for assistants: [contributor and agent guide](AGENTS.md).
+calls, embeddings or vector search at run time. Rules for contributors and assistants: [Contributing guide](../CONTRIBUTING.md).
 
 ## Ground rule (put it first in every session)
 

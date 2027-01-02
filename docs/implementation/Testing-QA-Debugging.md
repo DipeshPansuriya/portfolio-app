@@ -25,7 +25,7 @@ expires.
 
 ## 2. Test suite
 
-`npm test` runs `node --test tests/*.test.mjs`. Each file and its test count: [CI and PR checks](../CI-AND-PR-CHECKS.md#4-test-files-and-what-they-cover).
+`npm test` runs `node --test tests/*.test.mjs`. Each file and its test count: `scripts/ci.sh` output and the test files themselves.
 
 | File | Area |
 |---|---|
@@ -138,7 +138,7 @@ Gate 7 was not part of that pass.
 | Secret scanner, tree and history | no findings |
 | Security audit, quick mode | 41 passed, 0 failed; planted faults were caught |
 | `npm audit` on the lockfile | 0 known vulnerabilities on that day |
-| Hooks on a scratch clone | blocked every planted case ([Push policy](../PUSH-POLICY.md#8-what-was-checked)) |
+| Hooks on a scratch clone | blocked every planted case |
 
 ## 4. Not verified
 

@@ -10,9 +10,9 @@ reading mode with the same content, and an `/admin` editor that publishes change
 | Item | State | Evidence |
 |---|---|---|
 | Application (reading mode, drive, editor, API, content storage) | **live** at https://dipeshpansuriya.tech since 2026-11-26; tested on SQLite (PostgreSQL: earlier private tree, see Tests) | [Test results](docs/implementation/Testing-QA-Debugging.md#3-recorded-results-2026-11-26) |
-| GitHub checks on pull requests and `main` (security, quality, automated review, CodeQL, Dependabot) | **done**: green on 2026-11-26; the image-scan check was red on pull requests from 2026-11-30 and the audit check by 2026-12-09 (cause in `main`, not in the pull requests) and were addressed in pull request 7 on 2026-12-09 (CI result after the merge not re-read: UNVERIFIED) | [CI and PR checks](docs/CI-AND-PR-CHECKS.md) |
-| GitHub settings (rules for `main`, secret scanning, push protection, Dependabot, CodeQL) | **done**, auto-merge off on purpose | [GitHub policy](docs/GITHUB-POLICY.md) |
-| Jenkins pipeline (main only) | written; **not active**, no job exists | [CI and PR checks](docs/CI-AND-PR-CHECKS.md#1-where-each-check-runs) |
+| GitHub checks on pull requests and `main` (security, quality, automated review, CodeQL, Dependabot) | **done**: green on 2026-11-26; the image-scan check was red on pull requests from 2026-11-30 and the audit check by 2026-12-09 (cause in `main`, not in the pull requests) and were addressed in pull request 7 on 2026-12-09 (CI result after the merge not re-read: UNVERIFIED) | |
+| GitHub settings (rules for `main`, secret scanning, push protection, Dependabot, CodeQL) | **done**, auto-merge off on purpose |
+| Jenkins pipeline (main only) | written; **not active**, no job exists |
 | Container image pushed to the registry | **done**: release image `1.0.0-ec5b9021` (built from commit `ec5b902` by the manual publish workflow), deployed by digest | [deploy guide](deploy/README.md#release-image-from-github-actions-nothing-is-built-on-the-server) |
 | Deployed on a VPS (server, TLS, DNS, backups on a server) | **done 2026-11-26**: HTTPS with a Let's Encrypt certificate; `http://` and `www` redirect to the apex. Not proven: the nightly dump run, a Hostinger weekly backup, behaviour after a server reboot (UNVERIFIED) | [VPS deployment](docs/implementation/VPS-Deployment.md) |
 | Browsers other than Chrome, real phones, screen readers | **not done**; UNVERIFIED | [Known limits](#known-limits) |
@@ -113,8 +113,7 @@ TEST_DATABASE_URL=postgres://... npm test       # PostgreSQL (gate 4), a disposa
 ```
 
 The tests live in `tests/`, 16 files in the published copy, and the test helper `tests/harness.mjs` is not a test. What each file covers,
-and what is not covered:
-[CI and PR checks, section 4](docs/CI-AND-PR-CHECKS.md#4-test-files-and-what-they-cover).
+and what is not covered: the test files under `tests/` and [Testing, QA and debugging](docs/implementation/Testing-QA-Debugging.md).
 
 | Run | SQLite | PostgreSQL | Skipped or todo | Date |
 |---|---|---|---|---|
@@ -136,8 +135,8 @@ python3 scripts/check_docs.py
 sh scripts/ci.sh                                # all eight gates; needs Docker and the pinned images
 ```
 
-Pull request checks, what each one catches, and how Jenkins runs the same gates on `main`:
-[CI and PR checks](docs/CI-AND-PR-CHECKS.md). Results and gaps:
+Pull request checks and how to run them locally:
+[`scripts/ci.sh`](scripts/ci.sh). Results and gaps:
 [Testing, QA and debugging](docs/implementation/Testing-QA-Debugging.md).
 
 ## Deploy
@@ -155,7 +154,6 @@ and [ADR 0005](docs/adr/0005-database-storage-and-backups.md). The storage choic
 - Secret scanning in git hooks, in GitHub Actions and in gate 7; a repeatable [security audit](scripts/security_audit.sh).
 - GitHub protection is applied: rules for `main`, secret scanning with push protection, Dependabot alerts and updates,
   private vulnerability reporting, CodeQL. Auto-merge is off on purpose: a person merges each pull request.
-  [GitHub policy](docs/GITHUB-POLICY.md).
 
 Details and limits: [Authentication and security](docs/implementation/Authentication-Security.md). Report a problem
 privately: [SECURITY.md](SECURITY.md).
@@ -200,13 +198,11 @@ privately: [SECURITY.md](SECURITY.md).
 | [Architecture](docs/ARCHITECTURE.md) | components, request paths, budgets |
 | [Database](docs/DATABASE.md) | tables, content document, backups |
 | [API](docs/API.md) | endpoints and errors |
-| [Contributor and agent guide](docs/AGENTS.md) | roles and rules |
-| [CI and PR checks](docs/CI-AND-PR-CHECKS.md) | every check on pull requests and `main`, tests by file, what is not covered |
+| [Contributing guide](CONTRIBUTING.md) | rules for people and AI coding assistants |
 | [VPS deployment](docs/implementation/VPS-Deployment.md) | order of the server deploy, backups, rollback, open decisions |
 | [Setup](docs/implementation/Setup-Initialisation.md), [Features](docs/implementation/Feature-Development.md), [Authentication and security](docs/implementation/Authentication-Security.md) | implementation |
 | [Integrations](docs/implementation/Integrations.md), [MCP](docs/implementation/MCP-Connection.md), [Testing](docs/implementation/Testing-QA-Debugging.md), [Implementation status](docs/implementation/Project-Implementation.md) | implementation |
 | [Project summary](docs/Project_Summary.md), [AI prompts](docs/AI-PROMPTS.md) | analysis |
-| [GitHub](docs/GITHUB-POLICY.md), [push](docs/PUSH-POLICY.md) and [branch](docs/BRANCH-POLICY.md) policy, [hardening checklist](docs/REPO-HARDENING-CHECKLIST.md) | repository safety |
 | [Decisions](docs/adr/), [build plan](docs/plan/BUILD-PLAN.md), [changelog](CHANGELOG.md) | history |
 
 [Contributing](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md) apply to every contribution.

@@ -12,7 +12,7 @@
 | Tests on SQLite and PostgreSQL | built; results in [Testing](Testing-QA-Debugging.md) |
 | Container image, server stack, backups, deploy and rollback | built; tried locally; image `1.0.0-ec5b9021` deployed on the server 2026-11-26 (rollback not used there) |
 | Jenkins pipeline | written, **not active** |
-| GitHub workflows and settings | in the repository and running on GitHub (2026-11-26: green; see [CI and PR checks](../CI-AND-PR-CHECKS.md)) |
+| GitHub workflows and settings | in the repository and running on GitHub (2026-11-26: green) |
 | Independent QA, security, database and code reviews | run before the latest fixes; only the independent QA re-check of D1-D10 was repeated and passed on all ten (2026-11-26). The other reviews were not re-run |
 | Go-live | done 2026-11-26 (DNS, certificates, redirects, rate limit checked) |
 

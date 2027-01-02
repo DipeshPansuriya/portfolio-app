@@ -25,7 +25,7 @@ page gives the order and the decisions. Design: [ADR 0004](../adr/0004-deploy-ho
    PostgreSQL exists. ([deploy guide, before the first deploy](../../deploy/README.md#before-the-first-deploy-each-outward-step-needs-the-owners-yes))
 2. Clear the go-live items: scan the pinned image, review the accepted database findings, set the registry package
    to public after the first push, arrange a copy of the dumps off the server disk.
-3. Set up the two Jenkins agents and the approvers (`DEPLOY_APPROVER`) as in the [CI checks](../CI-AND-PR-CHECKS.md#1-where-each-check-runs). The build agent is linux/amd64 with its own Docker daemon; the deploy agent holds the production socket.
+3. Set up the two Jenkins agents and the approvers (`DEPLOY_APPROVER`) as in the CI checks.  The build agent is linux/amd64 with its own Docker daemon; the deploy agent holds the production socket.
 4. Choose the public host name and point DNS at the server.
 5. Name these go-live settings before the first release (each is an owner decision or a server check). The Jenkins ones are not done; the 2026-11-26 release used the GitHub Actions publish workflow, and `TRUSTED_PROXY_IPS` was set because the deploy refuses without it:
    - `DEPLOY_APPROVER`, a controller setting: the user IDs that may release;

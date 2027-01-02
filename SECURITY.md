@@ -17,7 +17,7 @@ Use GitHub's private reporting:
 [Report a vulnerability](https://github.com/DipeshPansuriya/portfolio-app/security/advisories/new)
 
 Private reporting is switched on as part of publishing this repository
-([GitHub policy](docs/GITHUB-POLICY.md)). If the form is not available, open an issue that only asks for a
+(see CONTRIBUTING.md). If the form is not available, open an issue that only asks for a
 private channel, with no details, and wait for an answer.
 
 Please include:
@@ -64,5 +64,3 @@ Controls and limits: [Authentication and security](docs/implementation/Authentic
 ## More detail
 
 - [Authentication and security](docs/implementation/Authentication-Security.md)
-- [Push policy](docs/PUSH-POLICY.md): the no-credential rule
-- [GitHub policy](docs/GITHUB-POLICY.md): branch, tag and Actions settings
